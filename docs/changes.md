@@ -52,8 +52,11 @@ identity; overlapping request refused). Early BLOCKED entries in the raw logs (U
 UAT-70) were re-run and passed; the totals above are the testers' final counts. Recorded caveats: UAT-35 used a
 three-request fixture instead of the guide's, and a later restart check (27 to 28 Nov) matched every displayed record.
 
+**UAT decision (recorded 2026-11-29 18:17:07 ICT by the UAT team):** Sprint 1 `v0.1.1` / `95b88cf` is **accepted
+with minor defect**. UAT-D01 stays open until UAT-14 is re-tested on the deployed fix, with the testers' names, date
+and time recorded. UAT-D02 is closed as not a defect. The UAT team's message names the fix release `v0.2.1`, the name
+planned earlier; the fix now ships in `v0.3.0` (PR #73), which also carries Sprint 3 work.
+
 ## 4. Still to fill in
 
-- The UAT team's acceptance decision for `v0.1.1`. Neither tester's report records one, and only the UAT team can
-  record it.
 - The re-test of UAT-D01 by the UAT team once PR #70 is deployed.
