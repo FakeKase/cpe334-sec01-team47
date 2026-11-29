@@ -56,6 +56,7 @@ canTransition(from, to): boolean
 | Approve when the item is now `MAINTENANCE` or `RETIRED` | 409 `ITEM_NOT_AVAILABLE`, request stays `PENDING` |
 | Approve when another overlapping request is already `APPROVED` (BR-03) | 409 `PERIOD_UNAVAILABLE`, request stays `PENDING` |
 | Two overlapping pending requests approved at the same moment | Exactly one succeeds. The first approval has already rejected the other, so the second call gets 409 `INVALID_TRANSITION` and its request is `REJECTED` with the automatic reason (NFR-05). *v0.2: 409 `PERIOD_UNAVAILABLE`, and the request stayed `PENDING`.* |
+| A Borrower cancels the overlapping request, or a Custodian rejects it by hand, while the approval is running | The automatic rejection is a guarded update (`updateMany` with `status = PENDING`, as cancel uses). It only changes requests that are still `PENDING` when it writes. A request that was cancelled or rejected by hand keeps its own status, `cancelledAt` or reason and is not counted. `autoRejectedCount` is the number of rows this approval actually changed. |
 | Approve a request that was rejected automatically | 409 `INVALID_TRANSITION`, unchanged |
 | The approval fails for any reason (not pending, item not `ACTIVE`, `PERIOD_UNAVAILABLE`, period ended, Borrower) | No other request changes (CR-01) |
 | Reject with missing, empty or whitespace-only reason, or reason > 500 chars | 400 `VALIDATION_ERROR` (`reason`) (BR-07) |
@@ -121,8 +122,9 @@ rejected". A 409 shows its message inline on the row. Empty Pending tab: "No pen
 | **AC-125** | **(CR-01)** **When** a request is approved with no overlapping pending request, **then** 200 with `autoRejectedCount = 0` and nothing else changes. Rejecting, cancelling and checking out never reject other requests. After A is cancelled, the requests rejected by A's approval stay `REJECTED`. |
 | **AC-126** | **(CR-01) UI:** after an approval that rejected others, the toast says "Request approved. 1 overlapping request was rejected." (or "N overlapping requests were rejected."), and the Pending tab reloads so the rejected rows are gone. With none rejected the toast is "Request approved" and nothing reloads. |
 | **AC-127** | **(CR-01) Journey (E2E):** two Borrowers request overlapping dates for one item. The Custodian approves one. The other Borrower then sees **Rejected** and the reason "Item booked by another request." in My requests. |
+| **AC-129** | **(CR-01, added after the contract review)** **Given** pending A and an overlapping pending B, **when** B is cancelled by its Borrower, or rejected by hand with its own reason, at the same moment A is approved (repeated), **then** A is 200 and B ends in exactly one of two states: `CANCELLED` (or `REJECTED` with the hand-written reason) and not counted, or `REJECTED` with the automatic reason and counted. B is never `REJECTED` with `cancelledAt` set, and the automatic reason never replaces a hand-written one. `autoRejectedCount` equals the number of rows this approval changed. |
 
-Tests: see [sts.md](sts.md) (TEST-31 to TEST-41, and TEST-142 to TEST-148 for CR-01).
+Tests: see [sts.md](sts.md) (TEST-31 to TEST-41, and TEST-142 to TEST-148 and TEST-151 for CR-01).
 
 ## Version history
 
@@ -131,3 +133,4 @@ Tests: see [sts.md](sts.md) (TEST-31 to TEST-41, and TEST-142 to TEST-148 for CR
 | 0.1 | 2026-11-10 | Initial contract | Sprint 1 planning |
 | 0.2 | 2026-11-25 | The BR-03 recheck on approve uses the effective end `max(dueDate, today)` of a `CHECKED_OUT` loan, so an overdue loan blocks approvals up to today. | F-08 (issue #11). Tested by AC-71 (TEST-87). |
 | 0.3 | 2026-11-28 | Approving a request rejects the overlapping pending requests automatically. §1, §2 and §4 revised. AC-29 and AC-34 revised. AC-121 to AC-127 added. | Change request [CR-01](../../changes/CR-01-auto-reject-overlapping-requests.md) (Lab 7). Not yet implemented at this version. |
+| 0.3.1 | 2026-11-29 | §2 row for a cancel or manual reject during an approval; AC-129 added. | CR-01 contract review 1 (PR #66, gxjakkap): the automatic rejection is a guarded update. |

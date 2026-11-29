@@ -1,12 +1,16 @@
 import type { PrismaClient, Role } from "@prisma/client"
 
 import { type Clock, today } from "../clock"
+import { type ItemSearch, type ItemSearchInput, parseItemSearch } from "../domain/itemSearch"
 import { effectiveEnd, isOverdue } from "../domain/overdue"
-import { notFound } from "../errors"
+import { periodsOverlap } from "../domain/overlap"
+import { AppError, notFound } from "../errors"
 import { isUuid } from "../uuid"
 
 const OCCUPYING = ["APPROVED", "CHECKED_OUT"] as const
 const ymd = (d: Date) => d.toISOString().slice(0, 10)
+/** Prisma's `contains` becomes ILIKE '%…%' without escaping, so %, _ and \ must be matched literally (F-11 §2). */
+const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`)
 
 export function catalogService({ prisma, clock, timeZone }: { prisma: PrismaClient; clock: Clock; timeZone: string }) {
 	// @db.Date columns come back as UTC midnight, so compare against UTC midnight of today.
@@ -25,10 +29,28 @@ export function catalogService({ prisma, clock, timeZone }: { prisma: PrismaClie
 	return {
 		listCategories: () => prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
 
-		/** `includeRetired` is only passed for Custodians (F-09 §1). */
-		async listItems(categoryId?: string, includeRetired = false) {
+		/**
+		 * `includeRetired` is only passed for Custodians (F-09 §1). F-11: `input` adds the keyword and free-period
+		 * filters. Two queries whatever the number of items: the items, then the bookings in the period (NFR-11).
+		 */
+		async listItems(categoryId?: string, includeRetired = false, input: ItemSearchInput = {}) {
+			const t = today(clock, timeZone)
+			const parsed = parseItemSearch(input, t)
+			if (parsed.errors.length) throw new AppError("VALIDATION_ERROR", 400, "The request is invalid.", parsed.errors)
+			const { q, period } = (parsed as { search: ItemSearch }).search
+
 			const items = await prisma.item.findMany({
-				where: { ...(!includeRetired && { status: { not: "RETIRED" as const } }), ...(categoryId && { categoryId }) },
+				where: {
+					// A free period only lists items that can be requested (BR-02).
+					...(period ? { status: "ACTIVE" as const } : !includeRetired && { status: { not: "RETIRED" as const } }),
+					...(categoryId && { categoryId }),
+					...(q && {
+						OR: [
+							{ name: { contains: escapeLike(q), mode: "insensitive" as const } },
+							{ assetTag: { contains: escapeLike(q), mode: "insensitive" as const } },
+						],
+					}),
+				},
 				orderBy: [{ name: "asc" }, { assetTag: "asc" }],
 				select: {
 					id: true,
@@ -39,10 +61,31 @@ export function catalogService({ prisma, clock, timeZone }: { prisma: PrismaClie
 					requests: bookedToday(),
 				},
 			})
-			return items.map(({ requests, ...item }) => ({
+			const listed = items.map(({ requests, ...item }) => ({
 				...item,
 				availableToday: item.status === "ACTIVE" && requests.length === 0,
 			}))
+			if (!period || listed.length === 0) return listed
+
+			// Same rule as request creation (BR-03): an APPROVED or CHECKED_OUT booking that overlaps the period, with an
+			// overdue loan running to today (F-08). The where clause only narrows the rows; periodsOverlap decides.
+			const bookings = await prisma.borrowRequest.findMany({
+				where: {
+					itemId: { in: listed.map((i) => i.id) },
+					status: { in: [...OCCUPYING] },
+					startDate: { lte: new Date(period.to) },
+					OR: [{ status: "CHECKED_OUT" as const }, { dueDate: { gte: new Date(period.from) } }],
+				},
+				select: { itemId: true, status: true, startDate: true, dueDate: true },
+			})
+			const booked = new Set(
+				bookings
+					.filter((b) =>
+						periodsOverlap(period.from, period.to, ymd(b.startDate), effectiveEnd(b.status, ymd(b.dueDate), t))
+					)
+					.map((b) => b.itemId)
+			)
+			return listed.filter((i) => !booked.has(i.id))
 		},
 
 		async getItem(id: string, role: Role) {

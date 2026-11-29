@@ -5,7 +5,7 @@
 | **Linked requirements** | FR-15, FR-16, BR-02 (maintenance), BR-11, BR-12, BR-13, NFR-02, NFR-05, NFR-12, NFR-13 |
 | **Depends on** | F-02 (catalog resources), F-05 (approve locks the item row) |
 | **Sprint** | 2 |
-| **Contract version** | 0.2 (draft, 2026-11-25). See [version history](#version-history). |
+| **Contract version** | 0.3 (2026-11-29). See [version history](#version-history). |
 
 ## 1. Behavior and workflow
 
@@ -184,9 +184,22 @@ light/dark tokens.
 
 Tests: see [sts.md](sts.md) (TEST-51 to TEST-64).
 
+## 8. Definition of Done
+
+F-09 is done when all of these hold, with evidence. They add to the [product Definition of Done](../sprint-1/README.md#e3-definition-of-done).
+
+1. Every AC (AC-43 to AC-54) is implemented. A deviation is recorded as a new contract version.
+2. Every STS test for F-09 (TEST-51 to TEST-64) exists, was run on the release commit and passes. None is skipped or weakened.
+3. BR-12 has a unit test of the tag format and API tests against the real unique index. BR-11 retirement and the concurrent retire-or-approve case (AC-49) are tested against the database.
+4. A Borrower is refused create, edit and status changes by the backend with 403 (BR-13, NFR-02).
+5. The inventory journey runs end to end in Playwright (`e2e/inventory.spec.ts`). No migration was needed (§5).
+6. The PR was reviewed by the other student with a substantive comment, CI is green, and it was integrated through `staging` and released to `main` in `v0.2.0` (release PR #63).
+7. The contract, the [STS](sts.md) and the [traceability matrix](../../traceability.md) match the code. Anything not done is listed as a known limitation.
+
 ## Version history
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 0.1 | 2026-11-23 | Initial contract | Sprint 2 planning (issue #12) |
 | 0.2 | 2026-11-25 | Strict `includeRetired`; PATCH sends only changed fields; categories load error; toast shown once | Review of PR #55 |
+| 0.3 | 2026-11-29 | §8 Definition of Done added. No change to behavior, AC or tests. | The contract had no explicit DoD (Deliverable 2 audit). It records the criteria the feature was accepted against in `v0.2.0`. |

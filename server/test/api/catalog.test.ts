@@ -17,6 +17,17 @@ afterAll(async () => {
 
 const itemByTag = (assetTag: string) => prisma.item.findUniqueOrThrow({ where: { assetTag } })
 
+describe("GET /api/items/:id shows location and description (TEST-149, AC-128)", () => {
+	it("returns both for the Rigol oscilloscope (UAT-D01)", async () => {
+		const token = await loginAs(app.url, "BORROWER")
+		const item = await itemByTag("CPE-0201")
+		const res = await api().get(`/api/items/${item.id}`).set(as(token))
+		expect(res.status).toBe(200)
+		expect(res.body.location?.trim()).toBeTruthy()
+		expect(res.body.description?.trim()).toBeTruthy()
+	})
+})
+
 describe("GET /api/items (TEST-12)", () => {
 	it("lists the 11 non-retired items with the documented keys", async () => {
 		const token = await loginAs(app.url, "BORROWER")
