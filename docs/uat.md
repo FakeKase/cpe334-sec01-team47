@@ -3,7 +3,18 @@
 **For:** the UAT team (testers), no technical knowledge needed
 **Product team:** team `sa8227601`, the YuemPuenMa inventory and borrowing system for the CPE equipment room
 **Scope:** Sprint 1, features F-01 to F-05 (login, catalog, borrow requests, request review)
-**Guide version:** 0.2 (2026-11-25)
+**Guide version:** 0.3 (2026-11-29)
+
+### Changes since v0.2
+
+| Change | Why |
+|---|---|
+| UAT-14 now names the exact location and description to expect, and cites FR-05 and AC-128 for them (AC-12 covers only the booked periods). | UAT-D01: the seeded items had no location or description, so v0.2 could not be passed on the delivered data. The fix is in the corrected release (section 2.1). |
+| New section 2.8: check the data before you start. | Earlier runs found borrowers that already held active requests, so cases written for an empty start could not run as written. |
+| Section 2.1 says which results belong to which release. | The address now runs a newer release than v0.1.1 (see 2.1). |
+| Section 2.3 lists the shelf location of each category. | Same as UAT-14. |
+
+No other case, expected result or ID changed. Results recorded against v0.2 of the guide on release v0.1.1 stay valid for v0.1.1.
 
 ## 1. What you are testing
 
@@ -48,6 +59,12 @@ part of this acceptance.
 commit above into your results as the tested version. If we redeploy, we will tell you before we do it and give
 you the new commit.
 
+**Which release your results belong to.**
+
+- **v0.1.1 / `95b88cf`** is the release this acceptance covers. Results you recorded on it stay recorded against it.
+- Since 28 Nov 2026 at 18:33 (ICT) the address above runs **v0.2.0** (commit `cb2622d`, "Deploy demo" run `46140456364`). It has the same Sprint 1 features and also Sprint 2 features that you may notice (cancel, item management, check-out, return, overdue). Those are not part of this acceptance. Do not report them.
+- **The corrected release** fixes UAT-D01 (the item page showed no location or description). It is planned as v0.2.1. We will send you its tag, commit and deployed revision, and tell you **before** we deploy it. Please retest **UAT-14**, and look again at the item pages in UAT-10 to UAT-16, on that release. Write its commit in your results.
+
 ### 2.2 Accounts
 
 We give the passwords to you privately. They are not in this document and must not be copied into your report.
@@ -74,6 +91,18 @@ The asset tag is the code shown next to the name. All data is synthetic.
 
 There should be **11 items** in the catalog. One more item (an old oscilloscope, CPE-0999) is retired and must
 **not** appear anywhere.
+
+**Location and description.** On the corrected release every item page shows a **Location** and a **Description**.
+The location depends on the category:
+
+| Category | Location shown |
+|---|---|
+| Microcontrollers | Equipment room, cabinet A |
+| Single-board computers | Equipment room, cabinet B |
+| Measurement instruments | Equipment room, bench shelf C |
+| Audio-visual | Equipment room, rack D |
+
+On release v0.1.1 these two lines are not shown, because the items had no values (UAT-D01).
 
 ### 2.4 Rules to know first
 
@@ -127,6 +156,18 @@ product team asks the course TA to clear the database, because that is the only 
 | Forbidden role or ownership | UAT-16, UAT-31, UAT-60, UAT-61 |
 | State, history or persistence | UAT-05, UAT-26, UAT-35, UAT-44 |
 
+### 2.8 Before you start: check the data
+
+The database is kept between runs, so it may already hold requests that nobody on your team made. This is normal.
+Do these four checks first and write the answers in your results:
+
+1. Log in as **B1**, open **My requests**, and write down every request: item, dates and status. **Pending** and **Approved** count as active.
+2. Do the same for **B2**.
+3. Open the **Catalog** and count the items. There should be 11.
+4. The cases are written for a Borrower with **no active requests**. A Borrower can hold at most 3 (BR-05). If B1 already holds some, UAT-32 and the section 4.5 cases cannot run as written. Do **not** try to remove anything. Mark the affected cases **BLOCKED**, tell the product team, and agree an alternative scenario (for example using B2). Record the agreed change in your results.
+
+Old requests you did not create stay as they are. If you need to know where one came from, ask us.
+
 ## 3. How to record results
 
 For each case, write the **actual** result in your own words (do not copy the expected result), and mark one outcome:
@@ -169,7 +210,7 @@ Precondition: log in as **B1** (UAT-16 uses **C**).
 | UAT-11 | B1 | FR-04, AC-10, AC-14 | Find the **Logic analyzer (CPE-0901)**. | It shows **Under maintenance**. | |
 | UAT-12 | B1 | FR-04, AC-11 | Choose the category **Measurement instruments** in the filter. | Only items of that category are shown. | |
 | UAT-13 | B1 | FR-04, AC-11 | Choose **All categories**. | All 11 items are shown again. | |
-| UAT-14 | B1 | FR-05, AC-12 | Open the **Rigol DS1054Z oscilloscope**. | The item page shows the asset tag, category, location, description and a **Booked periods** list (or "No upcoming bookings."). A **Request this item** form is shown with start date, due date and purpose. | |
+| UAT-14 | B1 | FR-05, AC-12 (booked periods), AC-128 (location, description) | Open the **Rigol DS1054Z oscilloscope**. | The item page shows the asset tag, category, **Location "Equipment room, bench shelf C"**, **Description "Rigol DS1054Z four-channel 50 MHz digital oscilloscope with probes."** and a **Booked periods** list (or "No upcoming bookings."). A **Request this item** form is shown with start date, due date and purpose. On release v0.1.1 the Location and Description lines are missing (UAT-D01). | |
 | UAT-15 | B1 | BR-02, AC-14, AC-18 | Open the **Logic analyzer**. | The page says "This item is under maintenance and cannot be requested." The request cannot be submitted. | |
 | UAT-16 | C | BR-13, AC-22 | Log in as **C** and open the same oscilloscope page. | The item details are shown, but there is **no request form**. | |
 
