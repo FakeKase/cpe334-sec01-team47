@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client"
 import request from "supertest"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 
@@ -472,5 +473,109 @@ describe("nothing else rejects other requests (TEST-146, AC-125)", () => {
 			.set(as(await loginAs(app.url, "BORROWER")))
 		expect(cancel.status).toBe(200)
 		expect(await row(b.id)).toMatchObject({ status: "REJECTED", rejectionReason: AUTO_REASON })
+	})
+})
+
+// TEST-151, AC-129: the automatic rejection is a guarded write. A cancel or a manual reject that lands at the same
+// moment as the approval keeps its own result and is not counted.
+describe("a cancel or a manual reject racing the approval (TEST-151, AC-129)", () => {
+	const HAND_REASON = "Exam week, item needed in the lab"
+
+	async function raceWith(other: (bId: string, tokens: { custodian: string; borrower2: string }) => Promise<unknown>) {
+		const tokens = { custodian: await custodian(), borrower2: await loginAs(app.url, "BORROWER2") }
+		const a = await pendingOn("CPE-0201", "2026-11-20", "2026-11-22")
+		const b = await pendingOn("CPE-0201", "2026-11-21", "2026-11-23", await borrower2())
+		const [approved] = (await Promise.all([approve(tokens.custodian, a.id), other(b.id, tokens)])) as [
+			{ status: number; body: { autoRejectedCount: number } },
+			unknown,
+		]
+		expect(approved.status).toBe(200)
+		expect(await row(a.id)).toMatchObject({ status: "APPROVED" })
+		return { count: approved.body.autoRejectedCount, b: await row(b.id) }
+	}
+
+	it("10 runs of approve A with a cancel of B", async () => {
+		const seen = new Set<string>()
+		for (let i = 0; i < 10; i++) {
+			await resetDb()
+			const { count, b } = await raceWith((bId, t) =>
+				api().post(`/api/requests/${bId}/cancel`).set(as(t.borrower2))
+			)
+			if (b.status === "CANCELLED") {
+				expect(count).toBe(0)
+				expect(b.cancelledAt).not.toBeNull()
+				expect(b.rejectionReason).toBeNull()
+			} else {
+				expect(b).toMatchObject({ status: "REJECTED", rejectionReason: AUTO_REASON })
+				expect(b.cancelledAt).toBeNull() // never REJECTED with cancelledAt set
+				expect(count).toBe(1)
+			}
+			seen.add(b.status)
+		}
+		expect([...seen].every((s) => s === "CANCELLED" || s === "REJECTED")).toBe(true)
+	})
+
+	/** Pins the interleaving the runs above only hit by luck: B's row is locked by a transaction that cancels or rejects
+	 * it, the approval reaches its write and waits, then the lock is released. Without the `status = PENDING` guard the
+	 * approval would overwrite B's own result. */
+	async function approveWhileBChanges(change: Prisma.BorrowRequestUpdateInput) {
+		const a = await pendingOn("CPE-0201", "2026-11-20", "2026-11-22")
+		const b = await pendingOn("CPE-0201", "2026-11-21", "2026-11-23", await borrower2())
+		let release!: () => void
+		const released = new Promise<void>((r) => (release = r))
+		let locked!: () => void
+		const hasLock = new Promise<void>((r) => (locked = r))
+		const holder = prisma.$transaction(async (tx) => {
+			await tx.$queryRaw`SELECT id FROM "BorrowRequest" WHERE id = ${b.id}::uuid FOR UPDATE`
+			locked()
+			await released
+			await tx.borrowRequest.update({ where: { id: b.id }, data: change })
+		})
+		await hasLock
+		const approving = approve(await custodian(), a.id).then((res) => res)
+		for (let i = 0; i < 100; i++) {
+			const [{ n }] = await prisma.$queryRaw<{ n: bigint }[]>`
+				SELECT count(*) AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()`
+			if (n > 0n) break
+			await new Promise((r) => setTimeout(r, 20))
+		}
+		release()
+		await holder
+		const res = await approving
+		return { res, b: await row(b.id) }
+	}
+
+	it("a cancel committed while the approval waits for B's row keeps its own result and is not counted", async () => {
+		const { res, b } = await approveWhileBChanges({ status: "CANCELLED", cancelledAt: new Date("2026-11-15T05:00:00Z") })
+		expect(res.status).toBe(200)
+		expect(res.body.autoRejectedCount).toBe(0)
+		expect(b).toMatchObject({ status: "CANCELLED", rejectionReason: null, decidedById: null })
+		expect(b.cancelledAt).not.toBeNull()
+	})
+
+	it("a manual reject committed while the approval waits keeps its own reason and is not counted", async () => {
+		const { res, b } = await approveWhileBChanges({
+			status: "REJECTED",
+			rejectionReason: HAND_REASON,
+			decidedAt: new Date("2026-11-15T05:00:00Z"),
+			decidedBy: { connect: { email: "custodian@example.test" } },
+		})
+		expect(res.status).toBe(200)
+		expect(res.body.autoRejectedCount).toBe(0)
+		expect(b).toMatchObject({ status: "REJECTED", rejectionReason: HAND_REASON, cancelledAt: null })
+	})
+
+	it("10 runs of approve A with a manual reject of B", async () => {
+		for (let i = 0; i < 10; i++) {
+			await resetDb()
+			const { count, b } = await raceWith((bId, t) => reject(t.custodian, bId, HAND_REASON))
+			expect(b.status).toBe("REJECTED")
+			if (b.rejectionReason === HAND_REASON) expect(count).toBe(0)
+			else {
+				expect(b.rejectionReason).toBe(AUTO_REASON)
+				expect(count).toBe(1)
+			}
+			expect(b.cancelledAt).toBeNull()
+		}
 	})
 })
