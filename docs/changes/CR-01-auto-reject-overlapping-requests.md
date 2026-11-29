@@ -52,7 +52,7 @@ with, and tell their Borrowers at once. (This is a deliberate change to the deci
 |---|---|
 | **Accepted Sprint 1 baseline** | tag `v0.1.0` (`e8e1a90`, the Sprint 1 release, 2026-11-15) and `v0.1.1` (`95b88cf`, the release tested in Lab 6). The old behavior exists in both. |
 | **Actual pre-change implementation** | `staging` at `c2edf1b` (2026-11-28). `approve` in `server/src/services/requestService.ts` was last changed by F-08 (overdue loans extend BR-03). The red test is run on this commit, and the exact commit is recorded with the output. |
-| **Approved by** | Both students, on this change request. Proposer: FakeKase, 2026-11-28. Reviewer: gxjakkap (the review of the revised contract is the PR for this document, and it comes **before** any test or code commit). The class announcement removed the instructor approval step. |
+| **Approved by** | Both students, on this change request. Proposer: FakeKase, 2026-11-28. Reviewer: gxjakkap (the review of the revised contract is the PR for this document, and it comes **before the implementation**; the failing tests were committed earlier, see section 6). The class announcement removed the instructor approval step. |
 | **In scope** | The approve operation, its response, the Custodian page's reaction, the Borrower's view of the result, and the documents and tests that state the old rule |
 | **Out of scope** | Reject, cancel, checkout and return (no automatic effects), request creation (BR-03 at creation is unchanged), notifications, the choice of *which* request wins (still the one the Custodian approves), undoing an automatic rejection |
 
@@ -127,7 +127,10 @@ are revised, in [the Sprint 1 STS](../sprints/sprint-1/sts.md).
 
 1. This change request and the revised contract, STS and traceability, in one docs PR, **reviewed by the teammate**. The first review (gxjakkap, 29 Nov 2026, 19:47 ICT) asked for changes. They are made in the commit that follows it, and the review is requested again before any test or code commit.
 2. The tests for the new behavior, and the revised TEST-33 and TEST-39, run against the pre-change commit. The
-   failure output and the commit are kept.
+   failure output and the commit are kept. **What actually happened:** these tests were committed on the feature
+   branch (`c8528d0`, 28 Nov 2026 13:48 ICT) two minutes after the contract commit (`bb29790`, 13:46), so before
+   the contract review (29 Nov 2026 19:47 ICT). That differs from the order planned above. No production code was
+   written before the review. Tests added because of the review (TEST-151) come after the re-review.
 3. The implementation, in a later commit.
 4. PR into `staging` with review and CI, then a reviewed release to `main` and the deployment, then checks of the
    changed behavior and of one preserved behavior (the Borrower is refused approve, and approve with no overlap).
@@ -138,3 +141,4 @@ are revised, in [the Sprint 1 STS](../sprints/sprint-1/sts.md).
 |---|---|---|
 | 0.1 | 2026-11-28 | Change request and impact analysis |
 | 0.2 | 2026-11-29 | Review response: 31-character constant, guarded-update rule and AC-129, TEST-151, F-11 and UAT rows updated, TEST-87 side effect, review log | Contract review 1 (gxjakkap) |
+| 0.2.1 | 2026-11-29 | Order of work corrected: the failing tests preceded the review, the implementation follows it | Honesty fix found while preparing the Lab 7 report |
