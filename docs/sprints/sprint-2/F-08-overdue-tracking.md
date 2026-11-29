@@ -5,7 +5,7 @@
 | **Linked requirements** | FR-14, BR-03 (overdue extension), BR-08, NFR-02, NFR-12, NFR-13 |
 | **Depends on** | F-07 (checkout creates `CHECKED_OUT` loans), F-02, F-03, F-05 (their overlap and availability rules change) |
 | **Sprint** | 2 |
-| **Contract version** | 0.1 (draft, 2026-11-25). See [version history](#version-history). |
+| **Contract version** | 0.2 (2026-11-29). See [version history](#version-history). |
 
 ## 1. Behavior and workflow
 
@@ -189,8 +189,21 @@ There is no E2E journey: an overdue loan cannot be produced through the API on t
 
 Tests: see [sts.md](sts.md) (TEST-80 to TEST-93).
 
+## 8. Definition of Done
+
+F-08 is done when all of these hold, with evidence. They add to the [product Definition of Done](../sprint-1/README.md#e3-definition-of-done).
+
+1. Every AC (AC-66 to AC-76) is implemented. A deviation is recorded as a new contract version.
+2. Every STS test for F-08 (TEST-80 to TEST-93) exists, was run on the release commit and passes. None is skipped or weakened.
+3. The derivation and the BR-08 block are tested with a fixed clock, including the due-today boundary. No column or job stores overdue (DD-06).
+4. The changed behavior of F-02, F-03, F-05 and F-07 (overdue extension of BR-03, checkout while the item is still out) has regression tests (TEST-86 to TEST-89).
+5. A Borrower sees only their own overdue loans, enforced by the backend (BR-14). There is no E2E journey, for the reason given in §7.
+6. The PR was reviewed by the other student with a substantive comment, CI is green, and it was integrated through `staging` and released to `main` in `v0.2.0` (release PR #63).
+7. The contract, the [STS](sts.md) and the [traceability matrix](../../traceability.md) match the code. Anything not done is listed as a known limitation.
+
 ## Version history
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 0.1 | 2026-11-25 | Initial contract | Sprint 2 planning (issue #11) |
+| 0.2 | 2026-11-29 | §8 Definition of Done added. No change to behavior, AC or tests. | The contract had no explicit DoD (Deliverable 2 audit). It records the criteria the feature was accepted against in `v0.2.0`. |

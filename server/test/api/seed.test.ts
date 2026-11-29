@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 
 import { seed } from "../../prisma/seedData"
@@ -68,5 +70,52 @@ describe("seed", () => {
 				},
 			})
 		).rejects.toThrow()
+	})
+})
+
+// UAT-D01 (AC-128): FR-05 says the detail page shows the description and location, so no item may ship without them.
+describe("item location and description (AC-128, UAT-D01)", () => {
+	const backfill = () =>
+		readFileSync(
+			new URL("../../prisma/migrations/20261129000100_backfill_item_details/migration.sql", import.meta.url),
+			"utf8"
+		)
+			.split(";\n")
+			.map((statement) => statement.replace(/^\s*--.*$/gm, "").trim())
+			.filter(Boolean)
+	const runBackfill = async () => {
+		for (const statement of backfill()) await prisma.$executeRawUnsafe(statement)
+	}
+	const details = () =>
+		prisma.item.findMany({
+			select: { assetTag: true, location: true, description: true },
+			orderBy: { assetTag: "asc" },
+		})
+
+	it("TEST-149: every seeded item has a non-empty location and description", async () => {
+		const items = await details()
+		expect(items).toHaveLength(12)
+		for (const item of items) {
+			expect(item.location?.trim(), `${item.assetTag} location`).toBeTruthy()
+			expect(item.description?.trim(), `${item.assetTag} description`).toBeTruthy()
+		}
+	})
+
+	it("TEST-150: the backfill fills empty items with the seed values, keeps edited items and is safe to run twice", async () => {
+		const seeded = await details()
+		await prisma.item.updateMany({ data: { location: null, description: null } })
+		await prisma.item.update({ where: { assetTag: "CPE-0202" }, data: { location: "Custom shelf" } })
+
+		await runBackfill()
+		const after = await details()
+		expect(after.filter((i) => i.assetTag !== "CPE-0202")).toEqual(seeded.filter((i) => i.assetTag !== "CPE-0202"))
+		expect(after.find((i) => i.assetTag === "CPE-0202")).toEqual({
+			assetTag: "CPE-0202",
+			location: "Custom shelf",
+			description: null,
+		})
+
+		await runBackfill()
+		expect(await details()).toEqual(after)
 	})
 })

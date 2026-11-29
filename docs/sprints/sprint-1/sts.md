@@ -1,6 +1,6 @@
 # Sprint 1 — Software Test Specification (STS)
 
-**Document version:** 0.2.3 (draft, 2026-11-14)
+**Document version:** 0.3.1 (draft, 2026-11-29)
 Covers every Sprint 1 acceptance criterion (AC-01 to AC-35) in contracts [F-01](F-01-authentication.md) to [F-05](F-05-review-requests.md).
 
 ## 1. Test levels, tools and environment
@@ -50,6 +50,8 @@ Covers every Sprint 1 acceptance criterion (AC-01 to AC-35) in contracts [F-01](
 | TEST-14 | AC-12 | API | Item X with APPROVED 20–22 Nov, PENDING 25–26 Nov, RETURNED 1–3 Nov | `GET /api/items/X` as Borrower, then as Custodian; `GET /api/items/<unknown>`; `GET /api/items/<CPE-0999 id>` | `committedPeriods` = [20–22 Nov APPROVED] only. No `borrower` for the Borrower, `borrower.displayName` for the Custodian. 404, 404. |
 | TEST-15 | AC-13 | API | No token | `GET /api/categories` | 200, 4 categories sorted by name. |
 | TEST-16 | AC-14 | Component | MSW: items endpoint delayed, then a list containing one MAINTENANCE item; a category returning `[]` | Render `/items`, then choose the empty category; render detail of the MAINTENANCE item as a Borrower | "Loading items…" visible first, then rows. "No items in this category." "Under maintenance" badge. Submit button disabled with the maintenance message. |
+| TEST-149 | AC-128 | API | Fresh seeded DB | Read every item from the DB; `GET /api/items/<CPE-0201 id>` as Borrower | All 12 items have a non-empty `location` and `description`. The detail response for `CPE-0201` returns both. |
+| TEST-150 | AC-128 | Integration | Seeded DB. `location` and `description` set to NULL on every item, except one item with a custom location and NULL description | Run the backfill migration SQL, then run it again | Items with both fields empty get the seed values (equal to the seed data). The item with a custom location is unchanged. The second run changes nothing. |
 
 ### F-03 Submit borrow request
 
@@ -111,7 +113,7 @@ Covers every Sprint 1 acceptance criterion (AC-01 to AC-35) in contracts [F-01](
 | AC-09 | TEST-11 | AC-21 | TEST-25 | AC-33 | TEST-38 |
 | AC-10 | TEST-12 | AC-22 | TEST-26 | AC-34 | TEST-39 |
 | AC-11 | TEST-13 | AC-23 | TEST-27, TEST-40 | AC-35 | TEST-41 |
-| AC-12 | TEST-14 | AC-24 | TEST-28, TEST-40 | | |
+| AC-12 | TEST-14 | AC-24 | TEST-28, TEST-40 | AC-128 | TEST-149, TEST-150 |
 
 All 35 Sprint 1 ACs have at least one automated test. **No AC relies on a manual check only.** Manual
 checks (screenshots for Part F) supplement, but do not replace, these tests.
@@ -138,6 +140,7 @@ Files: `server/test/api/review.test.ts` (the revised TEST-33 and TEST-39 and the
 | TEST-146 | AC-125 | API | (a) Pending A with no overlapping pending request. (b) Pending A with a pending B overlapping it. (c) Approved A with a pending B inserted directly with SQL (data from before the change). (d) Pending A and B overlapping | (a) Approve A. (b) Reject A. (c) Check out A. (d) Approve A, then the Borrower cancels A | (a) 200, `autoRejectedCount = 0`, no other row changes. (b) B stays `PENDING`. (c) B stays `PENDING`. (d) B was rejected by the approval, and after the cancel B is still `REJECTED`. |
 | TEST-147 | AC-126 | Component | MSW: approve returns `autoRejectedCount` 0, 1 and 2; the Pending list is requested again | Approve in each case | Toast "Request approved", then "Request approved. 1 overlapping request was rejected.", then "Request approved. 2 overlapping requests were rejected." The list is reloaded only when the count is above 0. |
 | TEST-148 | AC-127 | E2E | Seeded app. Borrower 1 and Borrower 2 request overlapping dates for CPE-0302 | Custodian approves Borrower 1's. Borrower 2 opens My requests | Borrower 2's request is **Rejected** with "Reason: Item booked by another request." |
+| TEST-151 | AC-129 | API | Pending A (20–22) and B (21–23) on X, fresh data per run | `Promise.all([approve A, cancel B])`, repeated 10 times; then `Promise.all([approve A, reject B with a reason])`, repeated 10 times | Every run: A is 200. B is `CANCELLED` or `REJECTED` with its own reason and `autoRejectedCount` 0, or `REJECTED` with the automatic reason and `autoRejectedCount` 1. Never `REJECTED` with `cancelledAt` set, and never the automatic reason over a hand-written one. |
 
 ## Version history
 
@@ -148,4 +151,6 @@ Files: `server/test/api/review.test.ts` (the revised TEST-33 and TEST-39 and the
 | 0.2.1 | 2026-11-12 | TEST-25 sets the rejected status via Prisma instead of calling the reject endpoint. | PR #3 review: keeps AC-21 testable if F-05 reject slips (plan.md §D5). |
 | 0.2.2 | 2026-11-13 | TEST-20 adds a padded 300-character purpose. | F-03 v0.1.1: the purpose limit applies after trimming. |
 | 0.2.3 | 2026-11-14 | §4 no longer holds an empty results template. It points to the release results table (Part F4.2 of the report). | Deliverable 1 review: an unfilled template was left in the document. |
+| 0.2.4 | 2026-11-29 | Added TEST-149 and TEST-150 for AC-128 (item location and description). | Lab 6 UAT finding UAT-D01. |
 | 0.3 | 2026-11-28 | TEST-33 and TEST-39 revised for the automatic rejection. TEST-142 to TEST-148 added. | CR-01 (Lab 7): the old expectations `PERIOD_UNAVAILABLE` and "stays PENDING" no longer hold for pending requests that approval now rejects. All other tests keep their expected results. |
+| 0.3.1 | 2026-11-29 | TEST-151 added for AC-129 (a cancel or manual reject racing the approval). | CR-01 contract review 1 (gxjakkap). |

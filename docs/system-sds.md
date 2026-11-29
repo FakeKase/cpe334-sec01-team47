@@ -1,6 +1,6 @@
 # Part C — System-Level Software Design Specification (SDS)
 
-**Document version:** 0.2.1 (draft, 2026-11-12): entry point is `index.ts`; S2 columns are added in Sprint 2 (SR-01)
+**Document version:** 0.3 (2026-11-29): checked against the `v0.3.0` candidate (routes, error codes, data); NFR-14 and the `/api/health` commit marked as S3 (CH-03). 0.2.1 (2026-11-12): entry point is `index.ts`; S2 columns are added in Sprint 2 (SR-01)
 Requirement IDs refer to [srs.md](srs.md). Feature IDs refer to [features.md](features.md).
 
 ---
@@ -294,7 +294,7 @@ display name and role, and a **Log out** button. After login, Borrowers land on 
 | 409 | `OVERDUE_BLOCK` | BR-08 (S2) |
 | 409 | `ITEM_IN_USE` | BR-11: retiring an item with an approved or checked-out loan (S2) |
 | 409 | `DUPLICATE_ASSET_TAG` | BR-12: asset tag already used by another item (S2). `details` names `assetTag`. |
-| 429 | `TOO_MANY_ATTEMPTS` | NFR-14 (S2) |
+| 429 | `TOO_MANY_ATTEMPTS` | NFR-14 (S3, moved from S2 by CH-03; not implemented yet) |
 | 500 | `INTERNAL_ERROR` | Unexpected error. Details are logged on the server only (NFR-06). |
 
 ### C4.3 Endpoint overview
@@ -304,7 +304,7 @@ Feature contracts define the exact request and response shapes. Sprint 1 endpoin
 
 | Method & path | Purpose | Sprint |
 |---|---|---|
-| `GET /api/health` | `{ status: "ok", commit }` | 1 (commit: 2) |
+| `GET /api/health` | `{ status: "ok" }`; `commit` planned | 1 (commit: 3, CH-03) |
 | `GET /api/ready` | `{ db: "connected" }` after `SELECT 1` | 1 |
 | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | Session | 1 |
 | `GET /api/categories` | Category list (public) | 1 |
@@ -350,7 +350,7 @@ Feature contracts define the exact request and response shapes. Sprint 1 endpoin
 | Request authentication | `requireAuth` hashes the presented token, loads the session with its user, rejects a missing or expired session (and deletes an expired row), then sets `req.user = { id, email, displayName, role }`. |
 | Current user | `GET /api/auth/me` returns `req.user`. Never returns `passwordHash` or session data. |
 | Logout | `POST /api/auth/logout` deletes the session row for the presented token → 204. The client clears `sessionStorage` and goes to `/login`. Later use of the token → 401. |
-| Hardening | `helmet` (CSP, no-sniff, frame-ancestors none), JSON body limit 100 kb, `trust proxy` on Cloud Run, login throttling in S2 with SR-02 (NFR-14), before the service is public. |
+| Hardening | `helmet` (CSP, no-sniff, frame-ancestors none), JSON body limit 100 kb, `trust proxy` on Cloud Run, login throttling (NFR-14): planned in S3 (SR-03, CH-03); not implemented in S2. |
 
 ---
 
@@ -370,7 +370,7 @@ Feature contracts define the exact request and response shapes. Sprint 1 endpoin
 | `DEMO_USER_PASSWORD` | seed | **Yes** | `.env` / Secret Manager | Borrower account passwords (kit name) |
 | `SEED_DEMO_DATA` | seed | No | `.env` / `deploy.sh --demo` | Creates the Borrower demo users (kit name) |
 | `SEED_DEMO_REQUESTS` | seed | No | `.env` (default `false`; `false` in CI and E2E) | Adds the demo booking on `CPE-0201` |
-| `GIT_COMMIT_SHA` | server | No | Set at image build (`--build-arg`) | Reported by `/api/health` (NFR-10) |
+| `GIT_COMMIT_SHA` | server | No | Set at image build (`--build-arg`) | Planned: reported by `/api/health` (NFR-10, S3 by CH-03) |
 | `CORS_ORIGIN` | server (dev only) | No | `.env` | Only when the client runs on a different origin |
 | `VITE_API_URL` | client build | No | `client/.env` | API base URL; empty means same origin |
 
@@ -395,8 +395,8 @@ flowchart LR
 
 - **Durable storage:** all state, including sessions, is in Cloud SQL. The container is stateless, so data
   survives restarts and redeploys (NFR-07).
-- **Release identity:** the image is tagged with the full commit SHA and deployed by digest. `/api/health`
-  returns the same SHA (NFR-10).
+- **Release identity:** the image is tagged with the full commit SHA and deployed by digest, and each deploy run names it. `/api/health`
+  does not return the SHA yet; that part of NFR-10 moved to S3 (CH-03).
 - **Cost control:** Cloud Run scales to zero (minimum 0, maximum 1 instance). Cloud SQL is provisioned
   and sized by the course portal in the shared project `cpe-se-course-2026`, whose credits every team
   shares. Pausing or deleting resources goes through the TA; there is no teardown script.
