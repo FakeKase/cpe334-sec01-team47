@@ -2,7 +2,7 @@
 
 **Product:** Inventory and Borrowing System (ระบบคลังอุปกรณ์และยืม-คืน)
 **Team:** CPE 334 Section 01, Team 47
-**Document version:** 0.2 (draft, 2026-11-12). See [Version history](#a8-version-history).
+**Document version:** 0.3 (2026-11-29). See [Version history](#a8-version-history).
 
 ---
 
@@ -144,11 +144,11 @@ All dates are calendar dates in the **Asia/Bangkok** timezone. Loan periods are 
 | **NFR-07** | **Persistence.** All data (users, sessions, items, requests) lives in PostgreSQL. Data created before an application restart and a redeploy is still present afterwards. | Lab 5 check C-05 (before/after screenshots) | 2 |
 | **NFR-08** | **Configuration and secrets.** Every setting comes from environment variables listed in `.env.example`. No real secret is committed, baked into the image, or shipped in the client bundle. | Fresh-clone build (Lab 5 C-03), GitHub secret scanning, review | 2 |
 | **NFR-09** | **Quality gate.** Every PR into `staging` or `main` runs build, migrations, seed and all automated tests in CI. A failing required check blocks the merge. | Lab 5 checks C-01, C-02 | 2 |
-| **NFR-10** | **Traceable releases.** The running service reports its release commit SHA at `/api/health`, and the SHA matches the deployed image tag. | Smoke test + Lab 5 C-06 | 2 |
+| **NFR-10** | **Traceable releases.** The running service reports its release commit SHA at `/api/health`, and the SHA matches the deployed image tag. | Smoke test + Lab 5 C-06 | 2 (runtime SHA: 3, CH-03) |
 | **NFR-11** | **Performance.** With 500 items and 5,000 requests seeded, `GET /api/items` and `GET /api/requests` respond with p95 < **500 ms** locally (50 sequential calls). | Scripted timing check | 3 |
 | **NFR-12** | **Responsive UI.** All screens are usable at **360 px** width with no horizontal scrolling. | Playwright mobile-viewport E2E + manual check | 3 |
 | **NFR-13** | **Accessibility basics.** Every form control has a label. All actions are keyboard-reachable. Automated axe scan reports no *serious/critical* violations on main screens. | Playwright + axe-core | 3 |
-| **NFR-14** | **Login throttling.** After 5 failed logins for the same email within 15 minutes, further attempts get **429** for the rest of the window. | API test | 2 |
+| **NFR-14** | **Login throttling.** After 5 failed logins for the same email within 15 minutes, further attempts get **429** for the rest of the window. | API test | 3 (CH-03) |
 
 ---
 
@@ -196,3 +196,4 @@ All dates are calendar dates in the **Asia/Bangkok** timezone. Loan periods are 
 |---|---|---|---|
 | 0.1 | 2026-11-10 | Team 47 | Initial SRS: context, actors, scope, FR-01–21, BR-01–14, NFR-01–14, assumptions and decisions. |
 | 0.2 | 2026-11-12 | Team 47 | NFR-14 moved to Sprint 2 (CH-01), PR #3 review. |
+| 0.3 | 2026-11-29 | Team 47 | NFR-14 and the runtime SHA of NFR-10 moved to Sprint 3 (CH-03): not implemented in Sprint 2. Requirement text unchanged. |
