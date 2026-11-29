@@ -37,23 +37,24 @@ and can be built in either order. SR-03 runs last, because it measures and scans
 
 ## Remaining work to 13 December
 
-Owner and dates are the plan of 2026-11-29. The final examinations run 1–11 December, so the bounded work is placed
-on 30 November and 12 December. Status words as in §Contents.
+Plan of 2026-11-29. Feature work is finished by 3 December, before the main examination days. Verification follows
+by 6 December. 12 and 13 December are kept for the final release, UAT re-tests and the video only. Owners are GitHub
+handles; the PDF maps them to the students' names. Status words as in §Contents.
 
-| Feature or defect | Current status | Remaining action | Owner and target |
-|---|---|---|---|
-| UAT-D01 (AC-128) | Fixed and tested on `6f9d284`; PR #70 in review | Review, merge, release, deploy, UAT re-test | FakeKase (fix), gxjakkap (review); released 30 Nov, re-test by 5 Dec |
-| CR-01 (AC-121 to AC-127) | Contract in review (#66); failing tests at `c8528d0` | Approve #66, implement, PR, release, verify the changed and a preserved behavior | FakeKase; 30 Nov |
-| F-10 (AC-77 to AC-83) | Implemented, server and component tests passed on `669ac37` | Release to `main`, deploy, record an E2E run | Both; 29 Nov |
-| F-11 (AC-84 to AC-91) | In progress, PR #69, changes requested | Address the review, pass TEST-102 to TEST-110 | FakeKase; 30 Nov |
-| F-12 (AC-92 to AC-97) | Contract written | Failing tests, implementation, PR | gxjakkap; 30 Nov |
-| F-13 (AC-98 to AC-105) | Contract written | Failing tests, implementation, PR | gxjakkap; 12 Dec |
-| F-14 (AC-106 to AC-113) | Contract written | Failing tests, implementation, PR | FakeKase; 12 Dec |
-| G-01 NFR-14 (AC-119) | Not implemented (CH-03) | Migration `LoginFailure`, failing tests, implementation | FakeKase; 12 Dec |
-| G-02 NFR-10 (AC-120) | Partly met (image tag = SHA) | `commit` in `/api/health`, smoke test check | gxjakkap; 12 Dec |
-| SR-03 (AC-114 to AC-118) | Contract written | Perf script, responsive and axe runs, keyboard journeys, fixes | Both; 12 Dec |
-| E2E evidence | Specs exist; not run in CI | Record a Playwright run on the release commit | Both; 12 Dec |
-| Final release | — | Release PR, tag `v1.0.0`, deploy, smoke test, final UAT re-tests, demo video | Both; 13 Dec |
+| Feature or defect | Current status (v0.3.0) | Remaining action | Depends on | Owner and target |
+|---|---|---|---|---|
+| UAT-D01 (AC-128) | Fixed, tested on `6f9d284`, released in `v0.3.0` (#70, #73) | Independent UAT re-test on the deployed `v0.3.0` | `v0.3.0` deployed | UAT team, arranged by FakeKase; 1 Dec |
+| F-10 (AC-77 to AC-83) | Implemented, server and component tests passed; released in `v0.3.0` | Record a Playwright run of TEST-101 on the release commit | `v0.3.0` | FakeKase; 30 Nov |
+| CR-01 (AC-121 to AC-127) | Contract in review (#66); failing tests at `c8528d0` | Approve #66, implement, PR, verify the changed and a preserved behavior | #66 approved; rebase on #70 (both edit the Sprint 1 STS history) | FakeKase; 30 Nov |
+| F-11 (AC-84 to AC-91) | In progress, PR #69, changes requested | Address the review, pass TEST-102 to TEST-110 | Review of #69 | FakeKase; 30 Nov |
+| F-12 (AC-92 to AC-97) | Contract written | Failing tests, implementation, PR | F-07 data (done) | gxjakkap; 1 Dec |
+| G-01 NFR-14 (AC-119) | Not implemented (CH-03) | Additive migration `LoginFailure`, failing tests, implementation | CH-03 approved (#72) | FakeKase; 2 Dec |
+| G-02 NFR-10 (AC-120) | Partly met (image tag = SHA) | `commit` in `/api/health`, smoke-test check | CH-03 approved; `deploy.yml` passes `GIT_COMMIT` | gxjakkap; 2 Dec |
+| F-13 (AC-98 to AC-105) | Contract written | Failing tests, implementation, PR | F-08 (done) | gxjakkap; 3 Dec |
+| F-14 (AC-106 to AC-113) | Contract written | Failing tests, implementation, PR | F-07 (done) | FakeKase; 3 Dec |
+| SR-03 (AC-114 to AC-118) | Contract written | Perf script, responsive and axe runs, keyboard journeys, fixes | F-11 to F-14 done | Both; 6 Dec |
+| E2E evidence | Specs exist; not run in CI | Recorded Playwright run on each release commit | Each release | Both; with each release |
+| Final release | — | Release PR, tag `v1.0.0`, deploy, smoke test, final UAT re-tests, demo video | Everything above | Both; 12–13 Dec |
 
 ## Version history
 
