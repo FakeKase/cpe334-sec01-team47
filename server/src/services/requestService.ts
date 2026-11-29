@@ -13,6 +13,9 @@ import { requestResourceSelect, toRequestResource, ymd } from "./requestResource
 /** BR-05 limit (SRS Q-04). */
 export const MAX_ACTIVE_REQUESTS = 3
 
+/** CR-01: the reason stored on a request that an approval rejected automatically (F-05 AC-121). */
+export const AUTO_REJECT_REASON = "Item booked by another request."
+
 const ACTIVE = ["PENDING", "APPROVED", "CHECKED_OUT"] as const
 const OCCUPYING: RequestStatus[] = ["APPROVED", "CHECKED_OUT"]
 const CANCELLABLE: RequestStatus[] = ["PENDING", "APPROVED"] // BR-06: the two transitions into CANCELLED
@@ -130,7 +133,8 @@ export function requestService({ prisma, clock, timeZone }: { prisma: PrismaClie
 
 		/** FR-08. The item row lock serialises approvals of one item, so two overlapping approvals cannot both pass
 		 * BR-03 (NFR-05). Checks run in contract order: status, period ended, BR-02, BR-03. An overdue loan occupies the
-		 * item up to today (F-08). */
+		 * item up to today (F-08). CR-01: the same transaction rejects the overlapping pending requests and returns how
+		 * many it changed as `autoRejectedCount`; a refusal above changes no other request (AC-123). */
 		async approve(custodianId: string, id: string) {
 			const { itemId } = await find(id)
 			return prisma.$transaction(async (tx) => {
@@ -160,7 +164,25 @@ export function requestService({ prisma, clock, timeZone }: { prisma: PrismaClie
 					throw new AppError("PERIOD_UNAVAILABLE", 409, "This item is already booked for part of that period.")
 
 				await decide(tx, id, custodianId, clock(), { status: "APPROVED" })
-				return reload(tx, id)
+
+				// CR-01: reject the pending requests on this item that now overlap. Guarded like cancel: a request that a
+				// Borrower cancelled or a Custodian rejected meanwhile keeps its own status and is not counted (AC-129).
+				// The item lock above already serialises this with every other approval of the item.
+				const pending = await tx.borrowRequest.findMany({
+					where: { itemId, id: { not: id }, status: "PENDING" },
+					select: { id: true, startDate: true, dueDate: true },
+				})
+				const overlapping = pending.filter((p) => periodsOverlap(start, due, ymd(p.startDate), ymd(p.dueDate)))
+				const { count: autoRejectedCount } = await tx.borrowRequest.updateMany({
+					where: { id: { in: overlapping.map((p) => p.id) }, status: "PENDING" },
+					data: {
+						status: "REJECTED",
+						rejectionReason: AUTO_REJECT_REASON,
+						decidedById: custodianId,
+						decidedAt: clock(),
+					},
+				})
+				return { ...(await reload(tx, id)), autoRejectedCount }
 			})
 		},
 
