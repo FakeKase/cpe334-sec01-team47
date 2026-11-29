@@ -44,7 +44,7 @@ handles; the PDF maps them to the students' names. Status words as in §Contents
 | Feature or defect | Current status (v0.3.0) | Remaining action | Depends on | Owner and target |
 |---|---|---|---|---|
 | UAT-D01 (AC-128) | Fixed, tested on `6f9d284`, released in `v0.3.0` (#70, #73) | Independent UAT re-test on the deployed `v0.3.0` | `v0.3.0` deployed | UAT team, arranged by FakeKase; 1 Dec |
-| F-10 (AC-77 to AC-83) | Implemented, server and component tests passed; released in `v0.3.0` | Record a Playwright run of TEST-101 on the release commit | `v0.3.0` | FakeKase; 30 Nov |
+| F-10 (AC-77 to AC-83) | Implemented, server and component tests passed; released in `v0.3.0` | TEST-101 passed on `669ac37` (2026-11-29); repeat on the `v0.3.0` merge commit | `v0.3.0` | FakeKase; 30 Nov |
 | CR-01 (AC-121 to AC-127) | Contract in review (#66); failing tests at `c8528d0` | Approve #66, implement, PR, verify the changed and a preserved behavior | #66 approved; rebase on #70 (both edit the Sprint 1 STS history) | FakeKase; 30 Nov |
 | F-11 (AC-84 to AC-91) | In progress, PR #69, changes requested | Address the review, pass TEST-102 to TEST-110 | Review of #69 | FakeKase; 30 Nov |
 | F-12 (AC-92 to AC-97) | Contract written | Failing tests, implementation, PR | F-07 data (done) | gxjakkap; 1 Dec |

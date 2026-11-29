@@ -106,7 +106,7 @@ Findings from deployment, UAT and change requests, and their re-tests, are in [c
 ## B4. Verification results by feature
 
 Status words: *implemented* means the code is merged into `staging`; *passed* means its tests ran and passed on the
-named commit. E2E specs are not run by CI; an E2E test counts as passed only with a recorded run.
+named commit. E2E specs are not run by CI; an E2E test counts as passed only with a recorded run (R3 below).
 
 Runs used:
 
@@ -114,19 +114,21 @@ Runs used:
   9 files, 91 passed, 0 failed.
 - **R2** `staging` (`669ac37`), local run on 2026-11-29: server 22 files, 283 passed, 1 todo, 0 failed. Client 10
   files, 100 passed, 0 failed.
+- **R3** E2E on the `staging` code (`669ac37`), local run on 2026-11-29 against a freshly seeded `inventory_e2e`
+  (`SEED_DEMO_REQUESTS=false`), built client served by the API: `bun run test:e2e`, 6 passed, 0 failed, 0 skipped.
 
 The one *todo* is `server/test/api/auth.test.ts:153` (a placeholder for F-02 to F-05 endpoints, already covered by
 their own API tests). It is not counted as coverage.
 
 | Feature | AC | Tests | Test files | Implemented | Unit / API / component | E2E | Release |
 |---|---|---|---|---|---|---|---|
-| F-01 to F-05 | AC-01 to AC-35 | TEST-01 to TEST-41 | see [Sprint 1 STS](sprints/sprint-1/sts.md) | Yes | Passed (R1, R2) | Not run in CI; recorded run needed | `v0.1.0`, `v0.2.0` |
-| F-06 Cancel | AC-36 to AC-42 | TEST-42 to TEST-50 | `server/test/api/cancel.test.ts`, `client/src/pages/MyRequests.test.tsx`, `Requests.test.tsx`, `e2e/cancel-request.spec.ts` | Yes | Passed (R1, R2) | Not run in CI; recorded run needed | `v0.2.0` |
-| F-07 Checkout and return | AC-55 to AC-65 | TEST-65 to TEST-79 | `server/test/unit/checkoutWindow.test.ts`, `server/test/api/checkout.test.ts`, `return.test.ts`, `MyRequests.test.tsx`, `Requests.test.tsx`, `e2e/checkout-return.spec.ts` | Yes | Passed (R1, R2) | Not run in CI; recorded run needed | `v0.2.0` |
+| F-01 to F-05 | AC-01 to AC-35 | TEST-01 to TEST-41 | see [Sprint 1 STS](sprints/sprint-1/sts.md) | Yes | Passed (R1, R2) | TEST-41 `e2e/review-requests.spec.ts`: passed (R3) | `v0.1.0`, `v0.2.0` |
+| F-06 Cancel | AC-36 to AC-42 | TEST-42 to TEST-50 | `server/test/api/cancel.test.ts`, `client/src/pages/MyRequests.test.tsx`, `Requests.test.tsx`, `e2e/cancel-request.spec.ts` | Yes | Passed (R1, R2) | TEST-50 passed (R3) | `v0.2.0` |
+| F-07 Checkout and return | AC-55 to AC-65 | TEST-65 to TEST-79 | `server/test/unit/checkoutWindow.test.ts`, `server/test/api/checkout.test.ts`, `return.test.ts`, `MyRequests.test.tsx`, `Requests.test.tsx`, `e2e/checkout-return.spec.ts` | Yes | Passed (R1, R2) | TEST-79 passed (R3) | `v0.2.0` |
 | F-08 Overdue | AC-66 to AC-76 | TEST-80 to TEST-93 | `server/test/unit/overdue.test.ts`, `server/test/api/overdue.test.ts`, `Catalog.test.tsx`, `MyRequests.test.tsx`, `Overdue.test.tsx`, `RequestForm.test.tsx`, `Requests.test.tsx` | Yes | Passed (R1, R2) | None planned (F-08 §7) | `v0.2.0` |
-| F-09 Inventory | AC-43 to AC-54 | TEST-51 to TEST-64 | `server/test/unit/assetTag.test.ts`, `server/test/api/items.test.ts`, `ItemForm.test.tsx`, `ManageItems.test.tsx`, `e2e/inventory.spec.ts` | Yes | Passed (R1, R2) | Not run in CI; recorded run needed | `v0.2.0` |
+| F-09 Inventory | AC-43 to AC-54 | TEST-51 to TEST-64 | `server/test/unit/assetTag.test.ts`, `server/test/api/items.test.ts`, `ItemForm.test.tsx`, `ManageItems.test.tsx`, `e2e/inventory.spec.ts` | Yes | Passed (R1, R2) | TEST-64 passed (R3) | `v0.2.0` |
 | SR-02 Deployment | NFR-07 to NFR-10, NFR-14 | Lab 5 C-01 to C-06 | `.github/workflows/ci-docker.yml`, `deploy.yml` | Partly: NFR-14 and the runtime commit not implemented (CH-03) | CI and deploy green on `cb2622d` | Post-deploy smoke test passed (run `46140456364`) | `v0.2.0` |
-| F-10 Categories | AC-77 to AC-83 | TEST-94 to TEST-101 | `server/test/api/categories.test.ts`, `client/src/pages/ManageCategories.test.tsx`, `e2e/categories.spec.ts` | Yes (PR #64) | Passed (R2) | Not run in CI; recorded run needed | `v0.3.0` (release PR #73) |
+| F-10 Categories | AC-77 to AC-83 | TEST-94 to TEST-101 | `server/test/api/categories.test.ts`, `client/src/pages/ManageCategories.test.tsx`, `e2e/categories.spec.ts` | Yes (PR #64) | Passed (R2) | TEST-101 passed (R3) | `v0.3.0` (release PR #73) |
 | F-11 Search | AC-84 to AC-91 | TEST-102 to TEST-110 | — | In progress (PR #69, changes requested) | Not run | Not run | — |
 | F-12 to F-14, SR-03 | AC-92 to AC-120 | TEST-111 to TEST-141 | — | No (contract only) | Not run | Not run | — |
 | UAT-D01 (F-02) | AC-128 | TEST-149, TEST-150 | `server/test/api/catalog.test.ts`, `seed.test.ts` (PR #70) | Yes (PR #70) | Passed locally on `6f9d284` | — | `v0.3.0` (release PR #73); UAT re-test pending |
