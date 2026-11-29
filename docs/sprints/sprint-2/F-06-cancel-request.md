@@ -5,7 +5,7 @@
 | **Linked requirements** | FR-11, BR-06 (cancel part), BR-09 (expired approval), BR-13, BR-14, NFR-02, NFR-12, NFR-13 |
 | **Depends on** | F-04 (My requests), F-05 (transition table) |
 | **Sprint** | 2 |
-| **Contract version** | 0.1 (draft, 2026-11-22). See [version history](#version-history). |
+| **Contract version** | 0.2 (2026-11-29). See [version history](#version-history). |
 
 ## 1. Behavior and workflow
 
@@ -95,8 +95,21 @@ The Custodian's `/requests` has no cancel control (BR-13).
 
 Tests: see [sts.md](sts.md) (TEST-42 to TEST-50).
 
+## 8. Definition of Done
+
+F-06 is done when all of these hold, with evidence. They add to the [product Definition of Done](../sprint-1/README.md#e3-definition-of-done).
+
+1. Every AC (AC-36 to AC-42) is implemented. A deviation is recorded as a new contract version.
+2. Every STS test for F-06 (TEST-42 to TEST-50) exists, was run on the release commit and passes. None is skipped or weakened.
+3. The API tests run against the real database: each allowed and forbidden state (BR-06), the freed slot and period (BR-03, BR-05) and the concurrent cancel (AC-41).
+4. Another Borrower's request gives 404 and a Custodian gets 403, refused by the backend, not only hidden in the UI (BR-13, BR-14, NFR-02).
+5. The cancel journey runs end to end in Playwright (`e2e/cancel-request.spec.ts`).
+6. The PR was reviewed by the other student with a substantive comment, CI is green, and it was integrated through `staging` and released to `main` in `v0.2.0` (release PR #63).
+7. The contract, the [STS](sts.md) and the [traceability matrix](../../traceability.md) match the code. Anything not done is listed as a known limitation.
+
 ## Version history
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 0.1 | 2026-11-22 | Initial contract | Sprint 2 planning |
+| 0.2 | 2026-11-29 | §8 Definition of Done added. No change to behavior, AC or tests. | The contract had no explicit DoD (Deliverable 2 audit). It records the criteria the feature was accepted against in `v0.2.0`. |

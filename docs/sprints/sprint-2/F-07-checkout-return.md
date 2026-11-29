@@ -5,7 +5,7 @@
 | **Linked requirements** | FR-12, FR-13, BR-06 (checkout and return part), BR-09, BR-10, BR-13, NFR-02, NFR-12, NFR-13 |
 | **Depends on** | F-05 (review queue, transition table), F-06 (cancel), F-09 (item status `MAINTENANCE`) |
 | **Sprint** | 2 |
-| **Contract version** | 0.2 (draft, 2026-11-25). See [version history](#version-history). |
+| **Contract version** | 0.3 (2026-11-29). See [version history](#version-history). |
 
 ## 1. Behavior and workflow
 
@@ -182,9 +182,22 @@ a keyboard path, and **Esc** closes the dialog (NFR-13).
 
 Tests: see [sts.md](sts.md) (TEST-65 to TEST-79).
 
+## 8. Definition of Done
+
+F-07 is done when all of these hold, with evidence. They add to the [product Definition of Done](../sprint-1/README.md#e3-definition-of-done).
+
+1. Every AC (AC-55 to AC-65) is implemented. A deviation is recorded as a new contract version.
+2. Every STS test for F-07 (TEST-65 to TEST-79) exists, was run on the release commit and passes. None is skipped or weakened.
+3. The BR-09 window has unit tests on both boundaries, and the BR-10 damaged return is checked in the database (the item is `MAINTENANCE`).
+4. Checkout and return are refused to a Borrower by the backend (BR-13, NFR-02), and two concurrent checkouts give one 200 and one 409.
+5. The hand-over and return journey runs end to end in Playwright (`e2e/checkout-return.spec.ts`).
+6. The PR was reviewed by the other student with a substantive comment, CI is green, and it was integrated through `staging` and released to `main` in `v0.2.0` (release PR #63).
+7. The contract, the [STS](sts.md) and the [traceability matrix](../../traceability.md) match the code. Anything not done is listed as a known limitation.
+
 ## Version history
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 0.1 | 2026-11-25 | Initial contract | Sprint 2 planning |
 | 0.2 | 2026-11-25 | Checkout is refused with 409 `PERIOD_UNAVAILABLE` while another request on the item is still `CHECKED_OUT`. | F-08 (issue #11): an overdue loan keeps the item, so a later approved request cannot be handed over. Tested by AC-72 (TEST-88). |
+| 0.3 | 2026-11-29 | §8 Definition of Done added. No change to behavior, AC or tests. | The contract had no explicit DoD (Deliverable 2 audit). It records the criteria the feature was accepted against in `v0.2.0`. |
