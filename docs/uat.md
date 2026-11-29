@@ -40,8 +40,8 @@ are not testing the code. If something confuses you, that counts as a finding to
 
 Cancelling a request, handing items over (checkout), returning items, overdue tracking, adding or editing
 items and categories, searching, loan history, the dashboard, reports, e-mail notifications, self-registration
-and password reset. These are Sprint 2 and 3 features. They are not in the release under test, and they are not
-part of this acceptance.
+and password reset. These are Sprint 2 and 3 features. Some of them are in the deployed releases v0.2.0 and v0.3.0 (see 2.1),
+but none is part of this acceptance.
 
 ## 2. Handoff: what you need before you start
 
@@ -62,7 +62,7 @@ you the new commit.
 **Which release your results belong to.**
 
 - **v0.1.1 / `95b88cf`** is the release this acceptance covers. Results you recorded on it stay recorded against it.
-- Since 28 Nov 2026 at 18:33 (ICT) the address above runs **v0.2.0** (commit `cb2622d`, "Deploy demo" run `46140456364`). It has the same Sprint 1 features and also Sprint 2 features that you may notice (cancel, item management, check-out, return, overdue). Those are not part of this acceptance. Do not report them.
+- Since 28 Nov 2026 at 18:33 (ICT) the address above runs **v0.2.0** (commit `cb2622d`, "Deploy demo" run `46140456364`). It has the same Sprint 1 features and also Sprint 2 features that you may notice (cancel, item management, check-out, return, overdue). The corrected release v0.3.0 (release PR #73) also carries Sprint 3 features that you may notice: category management for the Custodian, and the search box and date filters on the Catalog. None of these is part of this acceptance. Do not report them.
 - **The corrected release** fixes UAT-D01 (the item page showed no location or description). It is planned as v0.3.0 (release PR #73). We will send you its tag, commit and deployed revision, and tell you **before** we deploy it. Please retest **UAT-14**, and look again at the item pages in UAT-10 to UAT-16, on that release. Write its commit in your results.
 
 ### 2.2 Accounts
