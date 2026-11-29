@@ -58,17 +58,23 @@ export function Catalog() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- `update` is stable in effect; only typing restarts the timer
 	}, [text])
 
-	// Dates: a single date stays in the fields with an error and sends nothing; both together go to the URL.
+	// Dates: only a pair goes to the URL. A single date stays in its field with an error, and the URL (so the list)
+	// has no period. `pushedDates` keeps the URL effect from wiping a date the user just picked.
 	const [from, setFrom] = useState(freeFrom)
 	const [to, setTo] = useState(freeTo)
+	const pushedDates = useRef(`${freeFrom}/${freeTo}`)
 	useEffect(() => {
+		if (`${freeFrom}/${freeTo}` === pushedDates.current) return
+		pushedDates.current = `${freeFrom}/${freeTo}`
 		setFrom(freeFrom)
 		setTo(freeTo)
 	}, [freeFrom, freeTo])
 	const changeDates = (nextFrom: string, nextTo: string) => {
 		setFrom(nextFrom)
 		setTo(nextTo)
-		if ((nextFrom && nextTo) || (!nextFrom && !nextTo)) update({ from: nextFrom, to: nextTo })
+		const pair = nextFrom && nextTo ? { from: nextFrom, to: nextTo } : { from: "", to: "" }
+		pushedDates.current = `${pair.from}/${pair.to}`
+		update(pair)
 	}
 
 	const query = new URLSearchParams()
@@ -94,6 +100,7 @@ export function Catalog() {
 	const filtered = !!(q || text || categoryId || from || to)
 	const clear = () => {
 		pushed.current = ""
+		pushedDates.current = "/"
 		setText("")
 		setFrom("")
 		setTo("")
