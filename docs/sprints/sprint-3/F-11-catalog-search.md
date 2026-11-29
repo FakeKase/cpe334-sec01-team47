@@ -5,7 +5,7 @@
 | **Linked requirements** | FR-18, BR-01, BR-02, BR-03, NFR-01, NFR-11, NFR-12, NFR-13 |
 | **Depends on** | F-02 (catalog), F-08 (an overdue loan keeps its item booked) |
 | **Sprint** | 3 |
-| **Contract version** | 0.1 (draft, 2026-11-28). See [version history](#version-history). |
+| **Contract version** | 0.2 (draft, 2026-11-29). See [version history](#version-history). |
 
 ## 1. Behavior and workflow
 
@@ -94,7 +94,7 @@ becomes a new contract version.
 | **AC-84** | **Given** the seed, **when** `q = "uno"`, **then** both Arduino Uno R3 items are returned. `q = "CPE-02"` returns CPE-0201, CPE-0202 and CPE-0203. `q = "  ESP  "` returns the ESP32 DevKit. `q = "zzz"` returns `[]`. `q = ""` and `q = "   "` return the full list. `q = "%"` returns `[]`, not everything. |
 | **AC-85** | **When** `q`, `categoryId` and a free period are all given, **then** only items that match all three are returned, in the usual name and tag order. |
 | **AC-86** | **Given** item X with an `APPROVED` booking on 20–22 Nov (today 15 Nov), **when** the free period is 22–24 Nov, **then** X is not returned (inclusive end). For 23–25 Nov, X is returned. A `PENDING`, `REJECTED`, `CANCELLED` or `RETURNED` request on the same dates does not remove X. A `CHECKED_OUT` request does. |
-| **AC-87** | **Given** a `CHECKED_OUT` loan on X with due date 10 Nov (overdue, today 15 Nov), **when** the free period is 16–17 Nov, **then** X is not returned, because it is held until returned. After the loan is returned, X is returned. |
+| **AC-87** | **Given** a `CHECKED_OUT` loan on X with due date 10 Nov (overdue, today 15 Nov), **when** the free period is 15–16 Nov, **then** X is not returned, because it is held until returned: its effective end is today. After the loan is returned, X is returned. A period that starts tomorrow (16–17 Nov) does not exclude X, exactly as F-08 accepts a request for it. |
 | **AC-88** | **Given** the `MAINTENANCE` item CPE-0901 and the `RETIRED` item CPE-0999, **when** any free period is chosen, **then** neither is returned. A Custodian's `includeRetired=true` together with a free period does not add CPE-0999. |
 | **AC-89** | **When** only one date is given, a date is malformed, `freeFrom` is before today, `freeTo` is before `freeFrom`, the period is 15 days, or `q` has 101 characters, **then** 400 `VALIDATION_ERROR` naming the field from §2. A 14-day period and a 100-character `q` are accepted. |
 | **AC-90** | **When** a request carries no token, **then** 401. **When** a Borrower and a Custodian send the same filters, **then** the two responses are equal. |
@@ -117,3 +117,4 @@ Tests: see [sts.md](sts.md) (TEST-102 to TEST-110).
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 0.1 | 2026-11-28 | Initial contract | Sprint 3 planning |
+| 0.2 | 2026-11-29 | AC-87 uses the period 15–16 Nov instead of 16–17 Nov, and states that 16–17 Nov does not exclude X | F-08 accepts a request for 16–17 Nov on the same data (its effective end is today), so v0.1 contradicted §1 and DoD 3 |
