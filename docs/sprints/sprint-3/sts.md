@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (STS)
 
-**Document version:** 0.1 (draft, 2026-11-28)
+**Document version:** 0.3 (draft, 2026-11-29). 0.2 changes TEST-105 to follow F-11 v0.2 (AC-87). 0.3 adds the clear-one-date step to TEST-109 (F-11 v0.3, AC-91).
 Covers the Sprint 3 acceptance criteria written so far. It grows as the other Sprint 3 contracts are added.
 Levels, tools and common preconditions (test database, fixed clock **today = 2026-11-15**, `loginAs`) are the
 same as in the [Sprint 1 STS §1](../sprint-1/sts.md#1-test-levels-tools-and-environment).
@@ -31,11 +31,11 @@ Contract: [F-11](F-11-catalog-search.md). Files: `server/test/api/search.test.ts
 | TEST-102 | AC-84 | API | Seed. Borrower token | `GET /api/items?q=` with `uno`, `CPE-02`, `"  ESP  "`, `zzz`, empty, `"   "`, `%` | Both Arduino Uno R3. CPE-0201 to CPE-0203. The ESP32 DevKit. `[]`. The full 11-item list (twice). `[]` (not everything). |
 | TEST-103 | AC-85 | API | Seed | `?q=oscilloscope&categoryId=<Measurement>`, then the same with a free period that excludes one match | Only items matching all given filters, in name and tag order. |
 | TEST-104 | AC-86 | API | Item X with `APPROVED` 20–22 Nov (today 15 Nov), plus `PENDING`, `REJECTED`, `CANCELLED`, `RETURNED` and a `CHECKED_OUT` request on other items for the same dates | `?freeFrom=2026-11-22&freeTo=2026-11-24`, then 23–25 Nov, then 20–21 Nov | X is absent for 22–24 and for 20–21, present for 23–25. Items with only a non-blocking request on those dates are present. The item with a `CHECKED_OUT` request is absent. |
-| TEST-105 | AC-87 | API | `CHECKED_OUT` loan on X with due date 10 Nov (today 15 Nov) | `?freeFrom=2026-11-16&freeTo=2026-11-17`. Return it (F-07), repeat | X absent, then present. |
+| TEST-105 | AC-87 | API | `CHECKED_OUT` loan on X with due date 10 Nov (today 15 Nov) | `?freeFrom=2026-11-15&freeTo=2026-11-16`, and `16`–`17`. Return it (F-07), repeat 15–16 | Absent for 15–16, present for 16–17 (as F-08 accepts a request for it). Present for 15–16 after the return. |
 | TEST-106 | AC-88 | API | Seed (CPE-0901 `MAINTENANCE`, CPE-0999 `RETIRED`). Custodian token | Any free period, and the same with `includeRetired=true` | Neither item is returned in either case. |
 | TEST-107 | AC-89 | API | Borrower token | `freeFrom` only, `freeTo` only, `freeFrom=abc&freeTo=abc`, `freeFrom=2026-11-14` (past), `freeTo` before `freeFrom`, a 15-day period, `q` of 101 characters. Then a 14-day period and `q` of 100 characters | 400 `VALIDATION_ERROR` naming `freeFrom`, `freeTo`, `freeFrom`, `freeFrom`, `freeTo`, `freeTo`, `q`. 200 for the two valid ones. |
 | TEST-108 | AC-90 | API | Fixture with bookings | No token. Then the same filters as Borrower and as Custodian | 401. The two bodies are equal. |
-| TEST-109 | AC-91 | Component | MSW: `/api/items` answers by query | Type in Search, choose both dates, choose a category, press **Clear filters**. Choose only one date. Reload at the URL | The list and the URL change each time. A reload shows the same list. One date shows "Choose both dates." and sends no request. Clear resets everything. No match shows "No items match your search." |
+| TEST-109 | AC-91 | Component | MSW: `/api/items` answers by query | Type in Search, choose both dates, choose a category, press **Clear filters**. Choose only one date. Choose both, then clear one. Reload at the URL | The list and the URL change each time. A reload shows the same list. One date shows "Choose both dates." and sends no request. Clearing one of a pair drops the period from the URL, the list and the count line. Clear resets everything. No match shows "No items match your search." |
 | TEST-110 | AC-91 | E2E | Seeded app | Borrower: search `uno`, then pick free dates | Only the two Arduino items. The URL has the filters. A reload keeps them. |
 
 ## F-12 Item loan history

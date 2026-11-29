@@ -30,7 +30,7 @@ verification. Their AC and tests are written when those contracts are prepared.
 | FR-15 Create/edit items | F-09 | 2 | AC-43–AC-46, AC-52, AC-54 / TEST-51, TEST-53–TEST-55, TEST-61, TEST-63, TEST-64 |
 | FR-16 Item status | F-09 | 2 | AC-47, AC-48, AC-51, AC-53 / TEST-56, TEST-57, TEST-60, TEST-62, TEST-64 |
 | FR-17 Categories | F-10 | 3 | AC-77 to AC-83 / TEST-94 to TEST-101 (API create, rename, case-insensitive duplicate, concurrency, validation, roles; component; E2E). Run on this branch: all pass (see the F-10 PR). |
-| FR-18 Search / availability | F-11 | 3 | Planned: AC-84 to AC-91 / TEST-102 to TEST-110 (API keyword, combined filters, overlap and overdue boundaries, validation, access; component; E2E). Contract written, not implemented. |
+| FR-18 Search / availability | F-11 | 3 | AC-84 to AC-91 / TEST-102 to TEST-110 (API keyword, combined filters, overlap and overdue boundaries, validation, access; component; E2E). Run on 5d2834b: all pass (see the F-11 PR). |
 | FR-19 Item history | F-12 | 3 | Planned: AC-92 to AC-97 / TEST-111 to TEST-116 (API content, order, empty and retired, role; component; E2E). Contract written, not implemented. |
 | FR-20 Dashboard | F-13 | 3 | Planned: AC-98 to AC-105 / TEST-117 to TEST-125 (API counts against a fixture, day boundaries, consistency with the lists, role; component; E2E). Contract written, not implemented. |
 | FR-21 CSV report | F-14 | 3 | Planned: AC-106 to AC-113 / TEST-126 to TEST-134 (unit CSV writer, API rows, range rule, quoting, formula guard, validation, role; component; E2E). Contract written, not implemented. |
@@ -116,20 +116,22 @@ Runs used:
   files, 100 passed, 0 failed.
 - **R3** E2E on the `staging` code (`669ac37`), local run on 2026-11-29 against a freshly seeded `inventory_e2e`
   (`SEED_DEMO_REQUESTS=false`), built client served by the API: `bun run test:e2e`, 6 passed, 0 failed, 0 skipped.
+- **R4** `staging` after F-11 (`d154698`), local runs on 2026-11-29: server 23 files, 310 passed, 1 todo, 0 failed.
+  Client 10 files, 105 passed, 0 failed. E2E (as R3, reseeded): 7 passed, 0 failed, 0 skipped.
 
 The one *todo* is `server/test/api/auth.test.ts:153` (a placeholder for F-02 to F-05 endpoints, already covered by
 their own API tests). It is not counted as coverage.
 
 | Feature | AC | Tests | Test files | Implemented | Unit / API / component | E2E | Release |
 |---|---|---|---|---|---|---|---|
-| F-01 to F-05 | AC-01 to AC-35 | TEST-01 to TEST-41 | see [Sprint 1 STS](sprints/sprint-1/sts.md) | Yes | Passed (R1, R2) | TEST-41 `e2e/review-requests.spec.ts`: passed (R3) | `v0.1.0`, `v0.2.0` |
-| F-06 Cancel | AC-36 to AC-42 | TEST-42 to TEST-50 | `server/test/api/cancel.test.ts`, `client/src/pages/MyRequests.test.tsx`, `Requests.test.tsx`, `e2e/cancel-request.spec.ts` | Yes | Passed (R1, R2) | TEST-50 passed (R3) | `v0.2.0` |
-| F-07 Checkout and return | AC-55 to AC-65 | TEST-65 to TEST-79 | `server/test/unit/checkoutWindow.test.ts`, `server/test/api/checkout.test.ts`, `return.test.ts`, `MyRequests.test.tsx`, `Requests.test.tsx`, `e2e/checkout-return.spec.ts` | Yes | Passed (R1, R2) | TEST-79 passed (R3) | `v0.2.0` |
-| F-08 Overdue | AC-66 to AC-76 | TEST-80 to TEST-93 | `server/test/unit/overdue.test.ts`, `server/test/api/overdue.test.ts`, `Catalog.test.tsx`, `MyRequests.test.tsx`, `Overdue.test.tsx`, `RequestForm.test.tsx`, `Requests.test.tsx` | Yes | Passed (R1, R2) | None planned (F-08 §7) | `v0.2.0` |
-| F-09 Inventory | AC-43 to AC-54 | TEST-51 to TEST-64 | `server/test/unit/assetTag.test.ts`, `server/test/api/items.test.ts`, `ItemForm.test.tsx`, `ManageItems.test.tsx`, `e2e/inventory.spec.ts` | Yes | Passed (R1, R2) | TEST-64 passed (R3) | `v0.2.0` |
+| F-01 to F-05 | AC-01 to AC-35 | TEST-01 to TEST-41 | see [Sprint 1 STS](sprints/sprint-1/sts.md) | Yes | Passed (R1, R2, R4) | TEST-41 `e2e/review-requests.spec.ts`: passed (R3, R4) | `v0.1.0`, `v0.2.0` |
+| F-06 Cancel | AC-36 to AC-42 | TEST-42 to TEST-50 | `server/test/api/cancel.test.ts`, `client/src/pages/MyRequests.test.tsx`, `Requests.test.tsx`, `e2e/cancel-request.spec.ts` | Yes | Passed (R1, R2, R4) | TEST-50 passed (R3, R4) | `v0.2.0` |
+| F-07 Checkout and return | AC-55 to AC-65 | TEST-65 to TEST-79 | `server/test/unit/checkoutWindow.test.ts`, `server/test/api/checkout.test.ts`, `return.test.ts`, `MyRequests.test.tsx`, `Requests.test.tsx`, `e2e/checkout-return.spec.ts` | Yes | Passed (R1, R2, R4) | TEST-79 passed (R3, R4) | `v0.2.0` |
+| F-08 Overdue | AC-66 to AC-76 | TEST-80 to TEST-93 | `server/test/unit/overdue.test.ts`, `server/test/api/overdue.test.ts`, `Catalog.test.tsx`, `MyRequests.test.tsx`, `Overdue.test.tsx`, `RequestForm.test.tsx`, `Requests.test.tsx` | Yes | Passed (R1, R2, R4) | None planned (F-08 §7) | `v0.2.0` |
+| F-09 Inventory | AC-43 to AC-54 | TEST-51 to TEST-64 | `server/test/unit/assetTag.test.ts`, `server/test/api/items.test.ts`, `ItemForm.test.tsx`, `ManageItems.test.tsx`, `e2e/inventory.spec.ts` | Yes | Passed (R1, R2, R4) | TEST-64 passed (R3, R4) | `v0.2.0` |
 | SR-02 Deployment | NFR-07 to NFR-10, NFR-14 | Lab 5 C-01 to C-06 | `.github/workflows/ci-docker.yml`, `deploy.yml` | Partly: NFR-14 and the runtime commit not implemented (CH-03) | CI and deploy green on `cb2622d` | Post-deploy smoke test passed (run `46140456364`) | `v0.2.0` |
-| F-10 Categories | AC-77 to AC-83 | TEST-94 to TEST-101 | `server/test/api/categories.test.ts`, `client/src/pages/ManageCategories.test.tsx`, `e2e/categories.spec.ts` | Yes (PR #64) | Passed (R2) | TEST-101 passed (R3) | `v0.3.0` (release PR #73) |
-| F-11 Search | AC-84 to AC-91 | TEST-102 to TEST-110 | — | In progress (PR #69, changes requested) | Not run | Not run | — |
+| F-10 Categories | AC-77 to AC-83 | TEST-94 to TEST-101 | `server/test/api/categories.test.ts`, `client/src/pages/ManageCategories.test.tsx`, `e2e/categories.spec.ts` | Yes (PR #64) | Passed (R2, R4) | TEST-101 passed (R3, R4) | `v0.3.0` (release PR #73) |
+| F-11 Search | AC-84 to AC-91 | TEST-102 to TEST-110 | `server/test/api/search.test.ts`, `client/src/pages/Catalog.test.tsx`, `e2e/search.spec.ts` | Yes (PR #69, `d154698`) | Passed (R4) | TEST-110 passed (R4) | `v0.3.0` (release PR #73) |
 | F-12 to F-14, SR-03 | AC-92 to AC-120 | TEST-111 to TEST-141 | — | No (contract only) | Not run | Not run | — |
 | UAT-D01 (F-02) | AC-128 | TEST-149, TEST-150 | `server/test/api/catalog.test.ts`, `seed.test.ts` (PR #70) | Yes (PR #70) | Passed locally on `6f9d284` | — | `v0.3.0` (release PR #73); UAT re-test pending |
 | CR-01 (F-05) | AC-121 to AC-127 | TEST-142 to TEST-148 | failing tests at `c8528d0` | No (contract in review, PR #66) | Red only | — | — |
