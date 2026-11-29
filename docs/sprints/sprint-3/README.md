@@ -45,7 +45,7 @@ Tanmanee (67070501082, GitHub `FakeKase`) and Jakkaphat Chalermphanaphan (670705
 |---|---|---|---|---|
 | UAT-D01 (AC-128) | Fixed, tested on `6f9d284`, released in `v0.3.0` (#70, #73) | Independent UAT re-test on the deployed `v0.3.0` | `v0.3.0` deployed | UAT team, arranged by Noppawit; 1 Dec |
 | F-10 (AC-77 to AC-83) | Implemented, server and component tests passed; released in `v0.3.0` | TEST-101 passed on `669ac37` (2026-11-29); repeat on the `v0.3.0` merge commit | `v0.3.0` | Noppawit; 30 Nov |
-| CR-01 (AC-121 to AC-127) | Contract in review (#66); failing tests at `c8528d0` | Approve #66, implement, PR, verify the changed and a preserved behavior | #66 approved; rebase on #70 (both edit the Sprint 1 STS history) | Noppawit; 30 Nov |
+| CR-01 (AC-121 to AC-127, AC-129) | Contract in review (#66); failing tests at `c8528d0` | Approve #66, implement, PR, verify the changed and a preserved behavior | #66 approved; rebase on #70 (both edit the Sprint 1 STS history) | Noppawit; 30 Nov |
 | F-12 (AC-92 to AC-97) | Contract written | Failing tests, implementation, PR | F-07 data (done) | Jakkaphat; 1 Dec |
 | G-01 NFR-14 (AC-119) | Not implemented (CH-03) | Additive migration `LoginFailure`, failing tests, implementation | CH-03 approved (#72) | Noppawit; 2 Dec |
 | G-02 NFR-10 (AC-120) | Partly met (image tag = SHA) | `commit` in `/api/health`, smoke-test check | CH-03 approved; `deploy.yml` passes `GIT_COMMIT` | Jakkaphat; 2 Dec |
