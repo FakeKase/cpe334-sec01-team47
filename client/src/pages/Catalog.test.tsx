@@ -1,7 +1,11 @@
-import { screen, waitFor, within } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { delay, http, HttpResponse } from "msw"
+import { MemoryRouter, useLocation } from "react-router"
 
+import { dayMonth, formatDate, today } from "../api/requests"
+import { App } from "../App"
+import { AuthProvider } from "../auth/AuthContext"
 import { borrower, custodian, renderApp } from "../test/render"
 import { server } from "../test/server"
 
@@ -196,5 +200,161 @@ describe("Item detail (F-02)", () => {
 		)
 		renderApp("/items/nope")
 		expect(await screen.findByRole("heading", { name: "Not found" })).toBeInTheDocument()
+	})
+})
+
+describe("Catalog search and free period (F-11, TEST-109, AC-91)", () => {
+	const plusDays = (n: number) => {
+		const d = new Date(`${today()}T00:00:00Z`)
+		d.setUTCDate(d.getUTCDate() + n)
+		return d.toISOString().slice(0, 10)
+	}
+	const from = plusDays(2)
+	const to = plusDays(4)
+
+	let location = ""
+	function LocationProbe() {
+		const l = useLocation()
+		location = `${l.pathname}${l.search}`
+		return null
+	}
+	const renderAt = (path: string) =>
+		render(
+			<MemoryRouter initialEntries={[path]}>
+				<AuthProvider>
+					<App />
+					<LocationProbe />
+				</AuthProvider>
+			</MemoryRouter>
+		)
+	const params = () => Object.fromEntries(new URLSearchParams(location.split("?")[1] ?? ""))
+
+	/** Answers like the server would for the seeded data, and records every query it was asked. */
+	function serveItems() {
+		const asked: Record<string, string>[] = []
+		server.use(
+			http.get("/api/items", ({ request }) => {
+				const p = Object.fromEntries(new URL(request.url).searchParams)
+				asked.push(p)
+				let list = [scope, booked, broken]
+				if (p.q) list = list.filter((i) => `${i.name} ${i.assetTag}`.toLowerCase().includes(p.q.toLowerCase()))
+				if (p.categoryId) list = list.filter((i) => i.category.id === p.categoryId)
+				if (p.freeFrom) list = list.filter((i) => i.status === "ACTIVE" && i.id !== "i2")
+				return HttpResponse.json(list)
+			})
+		)
+		return asked
+	}
+
+	it("search waits for typing to stop, then updates the list, the URL and the count", async () => {
+		signIn(borrower)
+		const asked = serveItems()
+		renderAt("/items")
+		expect(await screen.findByText("3 items")).toBeInTheDocument()
+
+		await userEvent.type(screen.getByRole("searchbox", { name: "Search" }), "rigol")
+
+		expect(await screen.findByText("1 item")).toBeInTheDocument()
+		expect(screen.getAllByRole("listitem")).toHaveLength(1)
+		expect(params()).toEqual({ q: "rigol" })
+		// One call for the page and one after typing stopped, not one per key.
+		expect(asked).toEqual([{}, { q: "rigol" }])
+	})
+
+	it("both dates filter to free items, hide 'Available today' and say the period; one date only shows an error", async () => {
+		signIn(borrower)
+		const asked = serveItems()
+		renderAt("/items")
+		await screen.findByText("3 items")
+
+		fireEvent.change(screen.getByLabelText("Free from"), { target: { value: from } })
+		expect(await screen.findByText("Choose both dates.")).toBeInTheDocument()
+		expect(screen.getByLabelText("Free to")).toHaveAccessibleDescription("Choose both dates.")
+		expect(asked).toHaveLength(1)
+
+		fireEvent.change(screen.getByLabelText("Free to"), { target: { value: to } })
+		expect(await screen.findByText(`1 item free from ${dayMonth(from)} to ${formatDate(to)}`)).toBeInTheDocument()
+		expect(screen.queryByText("Choose both dates.")).not.toBeInTheDocument()
+		expect(screen.queryByText("Available today")).not.toBeInTheDocument()
+		expect(params()).toEqual({ from, to })
+		expect(asked.at(-1)).toEqual({ freeFrom: from, freeTo: to })
+		expect(screen.getByLabelText("Free from")).toHaveAttribute("min", today())
+	})
+
+	it("filters combine, a reload at the URL shows the same list, and Clear filters resets everything", async () => {
+		signIn(borrower)
+		const asked = serveItems()
+		const view = renderAt("/items")
+		await screen.findByText("3 items")
+		expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument()
+
+		await userEvent.type(screen.getByRole("searchbox", { name: "Search" }), "cpe-0")
+		await waitFor(() => expect(params()).toEqual({ q: "cpe-0" }))
+		const select = screen.getByLabelText("Category")
+		await waitFor(() => expect(select).toBeEnabled())
+		await userEvent.selectOptions(select, "Measurement instruments")
+		fireEvent.change(screen.getByLabelText("Free from"), { target: { value: from } })
+		fireEvent.change(screen.getByLabelText("Free to"), { target: { value: to } })
+
+		expect(await screen.findByText(/^1 item free from/)).toBeInTheDocument()
+		expect(params()).toEqual({ q: "cpe-0", category: "c1", from, to })
+		expect(asked.at(-1)).toEqual({ q: "cpe-0", categoryId: "c1", freeFrom: from, freeTo: to })
+		const url = location
+		view.unmount()
+
+		renderAt(url)
+		expect(await screen.findByText(/^1 item free from/)).toBeInTheDocument()
+		expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("cpe-0")
+		expect(screen.getByLabelText("Free from")).toHaveValue(from)
+		expect(screen.getByLabelText("Free to")).toHaveValue(to)
+		await waitFor(() => expect(screen.getByLabelText("Category")).toHaveValue("c1"))
+		expect(asked.at(-1)).toEqual({ q: "cpe-0", categoryId: "c1", freeFrom: from, freeTo: to })
+
+		await userEvent.click(screen.getByRole("button", { name: "Clear filters" }))
+		expect(await screen.findByText("3 items")).toBeInTheDocument()
+		expect(params()).toEqual({})
+		expect(screen.getByRole("searchbox", { name: "Search" })).toHaveValue("")
+		expect(screen.getByLabelText("Free from")).toHaveValue("")
+		expect(screen.getByLabelText("Category")).toHaveValue("")
+		expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument()
+	})
+
+	it("shows 'No items match your search.' with Clear filters when nothing matches", async () => {
+		signIn(borrower)
+		serveItems()
+		renderAt("/items?q=zzz")
+
+		expect(await screen.findByText("No items match your search.")).toBeInTheDocument()
+		await userEvent.click(
+			within(screen.getByText("No items match your search.").parentElement!).getByRole("button", {
+				name: "Clear filters",
+			})
+		)
+		expect(await screen.findByText("3 items")).toBeInTheDocument()
+	})
+
+	it("puts a server 400 under the field it names", async () => {
+		signIn(borrower)
+		server.use(
+			http.get("/api/items", ({ request }) =>
+				new URL(request.url).searchParams.get("freeTo")
+					? HttpResponse.json(
+							{
+								error: {
+									code: "VALIDATION_ERROR",
+									message: "The request is invalid.",
+									details: [{ field: "freeTo", message: "A loan can be at most 14 days." }],
+								},
+							},
+							{ status: 400 }
+						)
+					: HttpResponse.json([scope])
+			)
+		)
+		renderAt(`/items?from=${from}&to=${plusDays(30)}`)
+
+		expect(await screen.findByText("A loan can be at most 14 days.")).toBeInTheDocument()
+		expect(screen.getByLabelText("Free to")).toHaveAccessibleDescription("A loan can be at most 14 days.")
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument()
 	})
 })
