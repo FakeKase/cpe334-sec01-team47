@@ -1,6 +1,6 @@
 # Change and defect register
 
-**Document version:** 0.1 (2026-11-29)
+**Document version:** 0.2 (2026-11-29)
 
 One register for every finding from deployment (Lab 5), UAT (Lab 6), change requests (Lab 7) and maintenance since
 the accepted Sprint 1 release. Requirement changes that alter the baseline are also recorded in
@@ -21,9 +21,10 @@ as `v0.1.1` (`95b88cf`, release PR #52), which was the version under UAT.
 | D-03 | Failed deploy, run `44845169873` (Lab 5) | The migrate job kept the portal's placeholder `python` command; the Bun image has no Python, so migrations never ran. | SR-02, NFR-07 | Accepted defect | Resolved | PR #48 (`62fa7a6`), in `v0.1.1` (PR #52) | Deploy runs `45011041483` (`95b88cf`) and `46140456364` (`cb2622d`) passed, migrations included |
 | D-04 | Maintenance (team) | In dark mode the date-picker icon on `/items/:id` was black on a dark field. | F-03, NFR-13 | Accepted defect (minor) | Resolved | PR #54 (`7644325`), in `v0.2.0` | Manual check in Chromium, light and dark (PR #54) |
 | UAT-D01 | Lab 6 UAT of `v0.1.1` | Seeded items had no location or description, so the item detail page showed neither (FR-05). | F-02, FR-05 | Accepted defect. Contract revised: AC-128 (F-02), TEST-149, TEST-150 | Fixed; awaiting UAT re-test | PR #70: failing tests `53d8371`, fix `6f9d284`, data-only backfill migration for the deployed data. Released in `v0.3.0` (#73) | Server suite passes locally (286 passed, 1 todo). Independent UAT re-test after deployment: **pending** |
+| UAT-D02 | Lab 6 UAT of `v0.1.1` (UAT-74, Tester 1) | The tester's script counted 0 "View" links on the catalog and reported navigation as unclear. | F-02, usability | Withdrawn by the UAT team at 20:52:26 ICT on 2026-11-25: the script counted before the page loaded; the re-check found all 11 controls and UAT-74 passed | Closed, not a defect | None needed | UAT-74 re-check PASS (2026-11-25) |
 | CR-01 | Lab 7 change request (issue #67) | Approving a request should reject the overlapping `PENDING` requests in the same transaction. | F-05, FR-09, BR-03, BR-06, NFR-05 | Approved by the team 2026-11-28. Contract revision F-05 v0.3 (AC-121 to AC-127, AC-29 and AC-34 revised) | Contract in review (PR #66). Failing tests written (`c8528d0`). Not implemented | Planned: implementation PR after #66 is approved | Not yet run |
 | G-01 | Deliverable 2 audit (2026-11-29) | NFR-14 login throttling was allocated to SR-02 (Sprint 2, CH-01) but was not implemented. | SR-02, NFR-14 | Open Sprint 2 gap. Moved to SR-03 by CH-03 (AC-119) | Open | Planned in SR-03 | Not yet run |
-| G-02 | Deliverable 2 audit (2026-11-29) | NFR-10: the image is tagged with the full commit SHA and the deploy run names it, but `GET /api/health` does not report the commit, so a user cannot read the running version. | SR-02, NFR-10 | Partly met. The runtime commit is moved to SR-03 by CH-03 (AC-120) | Open (partial) | Planned in SR-03 | Image tag = SHA is shown by each deploy run (e.g. `46140456364`) |
+| G-02 | Deliverable 2 audit (2026-11-29) | NFR-10: the image is tagged with the full commit SHA and the deploy run names it, but `GET /api/health` does not report the commit, so a user cannot read the running version. Lab 6 UAT confirmed this: both testers recorded the build as "declared `v0.1.1` / `95b88cf`, not independently verified". | SR-02, NFR-10 | Partly met. The runtime commit is moved to SR-03 by CH-03 (AC-120) | Open (partial) | Planned in SR-03 | Image tag = SHA is shown by each deploy run (e.g. `46140456364`) |
 
 ## 2. Baseline revisions
 
@@ -35,8 +36,24 @@ as `v0.1.1` (`95b88cf`, release PR #52), which was the version under UAT.
 | AC-128 | 2026-11-29 | F-02 gains AC-128: every seeded item has a location and a description | UAT-D01 | Team (PR #70) |
 | CR-01 | 2026-11-28 | F-05 v0.3: approve rejects overlapping pending requests | Lab 7 | Team; contract review in PR #66 |
 
-## 3. Still to fill in
+## 3. Lab 6 UAT of `v0.1.1`
 
-- The Lab 6 UAT results and the UAT team's acceptance decision for `v0.1.1` (all findings received, not only
-  UAT-D01). Only the UAT team can record that decision.
+Two independent testers ran guide v0.2 against https://sa8227601-4d7hbszvwq-as.a.run.app from 25 to 28 Nov 2026
+(Playwright 1.65.0, Chromium 158, macOS). Declared build: `v0.1.1` / `95b88cf`.
+
+| Tester | Cases | PASS | FAIL | BLOCKED | Defects |
+|---|---|---|---|---|---|
+| Tester 1 | UAT-01 to UAT-16, UAT-60 to UAT-62, UAT-70, UAT-72, UAT-74 (22) | 21 | 1 (UAT-14) | 0 | UAT-D01; UAT-D02 withdrawn |
+| Tester 2 | UAT-20 to UAT-28, UAT-30 to UAT-32, UAT-35, UAT-40 to UAT-45, UAT-71, UAT-73, UAT-99 (22) | 22 | 0 | 0 | None new; UAT-D01 still open |
+| **Total** | **44** | **43** | **1** | **0** | **1 open (UAT-D01)** |
+
+Tester 2 also passed the Section 5 two-borrower journey (approved booking shown to the other borrower without
+identity; overlapping request refused). Early BLOCKED entries in the raw logs (UAT-25 to UAT-27, UAT-40 to UAT-45,
+UAT-70) were re-run and passed; the totals above are the testers' final counts. Recorded caveats: UAT-35 used a
+three-request fixture instead of the guide's, and a later restart check (27 to 28 Nov) matched every displayed record.
+
+## 4. Still to fill in
+
+- The UAT team's acceptance decision for `v0.1.1`. Neither tester's report records one, and only the UAT team can
+  record it.
 - The re-test of UAT-D01 by the UAT team once PR #70 is deployed.
