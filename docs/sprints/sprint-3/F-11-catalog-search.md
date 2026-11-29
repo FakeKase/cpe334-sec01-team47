@@ -5,7 +5,7 @@
 | **Linked requirements** | FR-18, BR-01, BR-02, BR-03, NFR-01, NFR-11, NFR-12, NFR-13 |
 | **Depends on** | F-02 (catalog), F-08 (an overdue loan keeps its item booked) |
 | **Sprint** | 3 |
-| **Contract version** | 0.1 (draft, 2026-11-28). See [version history](#version-history). |
+| **Contract version** | 0.3 (draft, 2026-11-29). See [version history](#version-history). |
 
 ## 1. Behavior and workflow
 
@@ -15,7 +15,8 @@
    (`"uno"` finds "Arduino Uno R3", `"cpe-02"` finds CPE-0201 to CPE-0203). The client waits 300 ms after the last
    key before it calls the API.
 3. Choosing both dates narrows the list to items that are **free for that whole period**, so the user can see what
-   they can actually request. Choosing only one date shows an error under the other field.
+   they can actually request. Choosing only one date shows an error under the other field, and the list has no
+   period: clearing one date of a chosen pair removes the period from the URL and the list.
 4. The three filters combine: an item must match all of them. The URL holds the filters
    (`/items?q=uno&from=2026-12-01&to=2026-12-03&category=<uuid>`), so Back, reload and a shared link show the same list.
 5. The client calls `GET /api/items?q=&freeFrom=&freeTo=&categoryId=`. The server answers with the same item list as
@@ -82,8 +83,8 @@ becomes a new contract version.
 - Field errors appear under the fields. A server 400 is mapped onto the same fields.
 - Loading "Loading items…". Empty: "No items match your search." with **Clear filters**. Error: the generic alert with
   **Retry**.
-- A free-period result does not show "Available today": that badge describes today, not the chosen period. Each row
-  shows its status as before.
+- A free-period result shows no status badge. Every row in it is `ACTIVE`, and the only badges left, "Available
+  today" and "Booked today", describe today, not the chosen period.
 - At 360 px the filters stack in one column with no horizontal scrolling (NFR-12). Every field has a label and a
   keyboard path (NFR-13).
 
@@ -94,11 +95,11 @@ becomes a new contract version.
 | **AC-84** | **Given** the seed, **when** `q = "uno"`, **then** both Arduino Uno R3 items are returned. `q = "CPE-02"` returns CPE-0201, CPE-0202 and CPE-0203. `q = "  ESP  "` returns the ESP32 DevKit. `q = "zzz"` returns `[]`. `q = ""` and `q = "   "` return the full list. `q = "%"` returns `[]`, not everything. |
 | **AC-85** | **When** `q`, `categoryId` and a free period are all given, **then** only items that match all three are returned, in the usual name and tag order. |
 | **AC-86** | **Given** item X with an `APPROVED` booking on 20–22 Nov (today 15 Nov), **when** the free period is 22–24 Nov, **then** X is not returned (inclusive end). For 23–25 Nov, X is returned. A `PENDING`, `REJECTED`, `CANCELLED` or `RETURNED` request on the same dates does not remove X. A `CHECKED_OUT` request does. |
-| **AC-87** | **Given** a `CHECKED_OUT` loan on X with due date 10 Nov (overdue, today 15 Nov), **when** the free period is 16–17 Nov, **then** X is not returned, because it is held until returned. After the loan is returned, X is returned. |
+| **AC-87** | **Given** a `CHECKED_OUT` loan on X with due date 10 Nov (overdue, today 15 Nov), **when** the free period is 15–16 Nov, **then** X is not returned, because it is held until returned: its effective end is today. After the loan is returned, X is returned. A period that starts tomorrow (16–17 Nov) does not exclude X, exactly as F-08 accepts a request for it. |
 | **AC-88** | **Given** the `MAINTENANCE` item CPE-0901 and the `RETIRED` item CPE-0999, **when** any free period is chosen, **then** neither is returned. A Custodian's `includeRetired=true` together with a free period does not add CPE-0999. |
 | **AC-89** | **When** only one date is given, a date is malformed, `freeFrom` is before today, `freeTo` is before `freeFrom`, the period is 15 days, or `q` has 101 characters, **then** 400 `VALIDATION_ERROR` naming the field from §2. A 14-day period and a 100-character `q` are accepted. |
 | **AC-90** | **When** a request carries no token, **then** 401. **When** a Borrower and a Custodian send the same filters, **then** the two responses are equal. |
-| **AC-91** | **UI:** typing in Search, choosing both dates, or choosing a category changes the list and the URL. A reload or Back shows the same list. A single date shows "Choose both dates." under the other field and sends no request. **Clear filters** resets all of them. A result with no item shows "No items match your search." |
+| **AC-91** | **UI:** typing in Search, choosing both dates, or choosing a category changes the list and the URL. A reload or Back shows the same list. A single date shows "Choose both dates." under the other field and sends no request. Clearing one date of a chosen pair removes the period from the URL, and the list and its count line show no period. **Clear filters** resets all of them. A result with no item shows "No items match your search." |
 
 Tests: see [sts.md](sts.md) (TEST-102 to TEST-110).
 
@@ -117,3 +118,5 @@ Tests: see [sts.md](sts.md) (TEST-102 to TEST-110).
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 0.1 | 2026-11-28 | Initial contract | Sprint 3 planning |
+| 0.2 | 2026-11-29 | AC-87 uses the period 15–16 Nov instead of 16–17 Nov, and states that 16–17 Nov does not exclude X | F-08 accepts a request for 16–17 Nov on the same data (its effective end is today), so v0.1 contradicted §1 and DoD 3 |
+| 0.3 | 2026-11-29 | §6: a free-period result shows no status badge. §1 and AC-91: clearing one date of a chosen pair removes the period from the URL and the list | Review of #69: v0.2 said each row keeps its status, and did not say what one date left over from a pair does |

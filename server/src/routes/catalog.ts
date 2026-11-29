@@ -52,11 +52,19 @@ export const catalogRoutes = (
 		.get(
 			"/items",
 			({ query, user }) =>
-				catalog.listItems(query.categoryId, query.includeRetired === "true" && user.role === "CUSTODIAN"),
+				catalog.listItems(query.categoryId, query.includeRetired === "true" && user.role === "CUSTODIAN", {
+					q: query.q,
+					freeFrom: query.freeFrom || undefined,
+					freeTo: query.freeTo || undefined,
+				}),
 			{
+				// F-11: q, freeFrom and freeTo are checked by parseItemSearch so the messages follow the contract.
 				query: z.object({
 					categoryId: z.string().uuid().optional(),
 					includeRetired: z.enum(["true", "false"]).optional(),
+					q: z.string().optional(),
+					freeFrom: z.string().optional(),
+					freeTo: z.string().optional(),
 				}),
 			}
 		)
