@@ -233,10 +233,16 @@ export function Requests() {
 	async function decide(r: BorrowRequest, action: Action, reason?: string) {
 		setRows((s) => ({ ...s, [r.id]: { busy: action } }))
 		try {
-			await api(`/requests/${r.id}/${action}`, { method: "POST", body: reason === undefined ? undefined : { reason } })
+			const res = await api<{ autoRejectedCount?: number } | undefined>(`/requests/${r.id}/${action}`, {
+				method: "POST",
+				body: reason === undefined ? undefined : { reason },
+			})
 			markDone(r.id)
 			setRows((s) => ({ ...s, [r.id]: {} }))
-			showToast(toasts[action])
+			// CR-01 (AC-126): an approval can reject overlapping requests. Say how many and reload the Pending list.
+			const n = action === "approve" ? (res?.autoRejectedCount ?? 0) : 0
+			showToast(n > 0 ? `${toasts.approve}. ${n} overlapping ${n === 1 ? "request was" : "requests were"} rejected.` : toasts[action])
+			if (n > 0) retry()
 		} catch (e) {
 			setRows((s) => ({ ...s, [r.id]: { error: (e as ApiError).message } }))
 		}
