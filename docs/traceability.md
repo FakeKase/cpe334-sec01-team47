@@ -17,7 +17,7 @@ verification. Their AC and tests are written when those contracts are prepared.
 | FR-02 Log out | F-01 | 1 | AC-05, AC-09 / TEST-06, TEST-11 |
 | FR-03 Current user | F-01 | 1 | AC-04 / TEST-04, TEST-05 |
 | FR-04 Browse catalog | F-02 | 1 | AC-10, AC-11, AC-13, AC-14 / TEST-12, TEST-13, TEST-15, TEST-16 |
-| FR-05 Item detail | F-02 | 1 | AC-12 / TEST-14 |
+| FR-05 Item detail | F-02 | 1 | AC-12, AC-128 / TEST-14, TEST-149, TEST-150 |
 | FR-06 Submit request | F-03 | 1 | AC-15, AC-17, AC-23 / TEST-17, TEST-20, TEST-27, TEST-40 |
 | FR-07 My requests | F-04 | 1 | AC-24, AC-26 / TEST-28, TEST-30, TEST-40 |
 | FR-08 Custodian request list / queue | F-05 | 1 | AC-27, AC-35 / TEST-31, TEST-41 |

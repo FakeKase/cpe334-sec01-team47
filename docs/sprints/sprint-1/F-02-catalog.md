@@ -102,8 +102,9 @@ because the Lab 5 smoke test requires a non-empty `/api/categories`.
 | **AC-12** | **Given** item X with one future `APPROVED` request, one `PENDING` request and one past `RETURNED` request, `GET /api/items/X` returns only the `APPROVED` period in `committedPeriods`. For a Borrower the period has no `borrower` field. For a Custodian it includes `borrower.displayName`. An unknown id or a retired item → 404. |
 | **AC-13** | `GET /api/categories` **without** a token returns 200 with the 4 seeded categories ordered by name. |
 | **AC-14** | **UI:** the catalog shows a loading state, then the items. Selecting a category with no items shows "No items in this category." A `MAINTENANCE` item shows "Under maintenance", and its detail page has the request form disabled. |
+| **AC-128** | **Given** a fresh seed, or a database where the seeded items have no location or description and the backfill migration has run, **when** a signed-in user calls `GET /api/items/X` for any non-retired seeded item, **then** `location` and `description` are non-empty strings, and the detail page shows the Location and Description rows (FR-05). The backfill sets both fields only on an item where both are empty and never changes an item that already has a value. It is safe to run twice. |
 
-Tests: see [sts.md](sts.md) (TEST-12 to TEST-16).
+Tests: see [sts.md](sts.md) (TEST-12 to TEST-16, and TEST-149 and TEST-150 for AC-128).
 
 ## Version history
 
@@ -113,3 +114,4 @@ Tests: see [sts.md](sts.md) (TEST-12 to TEST-16).
 | 0.1.1 | 2026-11-12 | Added the Sprint 2 note on overdue checkouts. No Sprint 1 behavior change. | PR #3 review. |
 | 0.2 | 2026-11-23 | Custodians can read retired items (`includeRetired=true`, detail 200). Borrower behavior unchanged; AC-10 and AC-12 still hold. Tested by F-09 AC-51 / TEST-60. | F-09 needs custodians to see and edit retired items (issue #12). |
 | 0.3 | 2026-11-25 | An overdue `CHECKED_OUT` loan keeps the item booked: `availableToday` is false and `committedPeriods` includes it. Each period gains `overdue`. Tested by F-08 AC-73 / TEST-89; TEST-14 now expects `overdue: false` on its period. | F-08 (issue #11), as announced in v0.1.1. |
+| 0.4 | 2026-11-29 | Added AC-128: every seeded item has a location and a description, backfilled on deployed databases by an additive data migration. No behavior change to AC-10 to AC-14. | Lab 6 UAT finding UAT-D01: the Rigol detail page showed no location or description because the seed left both empty (FR-05). |
