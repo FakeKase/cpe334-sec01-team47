@@ -279,6 +279,15 @@ describe("Catalog search and free period (F-11, TEST-109, AC-91)", () => {
 		expect(params()).toEqual({ from, to })
 		expect(asked.at(-1)).toEqual({ freeFrom: from, freeTo: to })
 		expect(screen.getByLabelText("Free from")).toHaveAttribute("min", today())
+
+		// Clearing one date of an applied pair drops the period from the URL and the list, and keeps the other date.
+		fireEvent.change(screen.getByLabelText("Free to"), { target: { value: "" } })
+		expect(await screen.findByText("3 items")).toBeInTheDocument()
+		expect(screen.queryByText(/free from/)).not.toBeInTheDocument()
+		expect(params()).toEqual({})
+		expect(asked.at(-1)).toEqual({})
+		expect(screen.getByLabelText("Free from")).toHaveValue(from)
+		expect(screen.getByLabelText("Free to")).toHaveAccessibleDescription("Choose both dates.")
 	})
 
 	it("filters combine, a reload at the URL shows the same list, and Clear filters resets everything", async () => {
