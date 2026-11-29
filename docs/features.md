@@ -1,6 +1,6 @@
 # Part B (1/2) — Feature Inventory
 
-**Document version:** 0.2 (draft, 2026-11-12)
+**Document version:** 0.3 (2026-11-29). 0.3: NFR-14 and the runtime commit of NFR-10 moved from SR-02 to SR-03 (CH-03 in [traceability.md](traceability.md#b3-approved-changes)).
 
 Features (`F-xx`) are user-visible capabilities. System responsibilities (`SR-xx`) are cross-cutting
 engineering work that requirements depend on but that no single screen owns. Requirement IDs refer to
@@ -25,8 +25,8 @@ engineering work that requirements depend on but that no single screen owns. Req
 | **F-13** | Custodian dashboard | Counts of pending, starting today, due today, overdue, in maintenance, each linking to its list. | FR-20 | F-07, F-08, F-09 | 3 |
 | **F-14** | Loan report export | CSV of requests in a date range. | FR-21 | F-07 | 3 |
 | **SR-01** | Data and application foundation | Elysia (Bun) app skeleton, Prisma schema and migrations, reproducible idempotent seed, test harness (Vitest, Supertest, Playwright) with an isolated test database, `/api/health` and `/api/ready`. | NFR-06 (handler), supports all FRs | — | 1 |
-| **SR-02** | Containerised deployment and CI/CD (Lab 5) | Docker image, `.env.example`, CI on every PR as a required check, GCP Cloud Run + Cloud SQL + Secret Manager, deploy pipeline from `main`, commit SHA reported at runtime, login throttling before going public. | NFR-07, NFR-08, NFR-09, NFR-10, NFR-14 | SR-01 | 2 |
-| **SR-03** | Product hardening | Responsive layout pass, accessibility pass, performance check, optional DB exclusion constraint for overlaps. | NFR-11, NFR-12, NFR-13 | All features | 3 |
+| **SR-02** | Containerised deployment and CI/CD (Lab 5) | Docker image, `.env.example`, CI on every PR as a required check, GCP Cloud Run + Cloud SQL + Secret Manager, deploy pipeline from `main`, image tagged with the commit SHA. (Runtime commit and login throttling moved to SR-03 by CH-03.) | NFR-07, NFR-08, NFR-09, NFR-10 (image tag = commit SHA) | SR-01 | 2 |
+| **SR-03** | Product hardening | Responsive layout pass, accessibility pass, performance check, optional DB exclusion constraint for overlaps. Login throttling and the commit in `/api/health`, moved from SR-02 by CH-03. | NFR-11, NFR-12, NFR-13, NFR-14, NFR-10 (runtime commit) | All features | 3 |
 
 ## Sprint summary
 
