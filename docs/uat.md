@@ -63,7 +63,7 @@ you the new commit.
 
 - **v0.1.1 / `95b88cf`** is the release this acceptance covers. Results you recorded on it stay recorded against it.
 - Since 28 Nov 2026 at 18:33 (ICT) the address above runs **v0.2.0** (commit `cb2622d`, "Deploy demo" run `46140456364`). It has the same Sprint 1 features and also Sprint 2 features that you may notice (cancel, item management, check-out, return, overdue). Those are not part of this acceptance. Do not report them.
-- **The corrected release** fixes UAT-D01 (the item page showed no location or description). It is planned as v0.2.1. We will send you its tag, commit and deployed revision, and tell you **before** we deploy it. Please retest **UAT-14**, and look again at the item pages in UAT-10 to UAT-16, on that release. Write its commit in your results.
+- **The corrected release** fixes UAT-D01 (the item page showed no location or description). It is planned as v0.3.0 (release PR #73). We will send you its tag, commit and deployed revision, and tell you **before** we deploy it. Please retest **UAT-14**, and look again at the item pages in UAT-10 to UAT-16, on that release. Write its commit in your results.
 
 ### 2.2 Accounts
 
