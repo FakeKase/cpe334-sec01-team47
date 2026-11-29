@@ -48,6 +48,14 @@ describe("keyword search (TEST-102, AC-84)", () => {
 		if (expected === "ALL") expect(all).toHaveLength(11)
 	})
 
+	it("%, _ and \\ in q match those characters literally", async () => {
+		const category = await categoryId("Audio-visual")
+		await prisma.item.create({ data: { assetTag: "CPE-0401", name: "Mixer 50%_\\ gain", categoryId: category } })
+
+		for (const q of ["50%", "%_", "_\\", "%_\\ GAIN"]) expect(tags(await search({ q }))).toEqual(["CPE-0401"])
+		expect(tags(await search({ q: "5%" }))).toEqual([])
+	})
+
 	it("keeps the F-02 item shape", async () => {
 		const res = await search({ q: "uno" })
 
@@ -126,10 +134,12 @@ describe("free period (TEST-104, AC-86)", () => {
 })
 
 describe("an overdue loan holds its item (TEST-105, AC-87)", () => {
-	it("X is not free while the overdue loan is out, and free once it is returned", async () => {
+	it("X is not free today while the overdue loan is out, and free once it is returned", async () => {
 		const loan = await insertRequest("CPE-0201", await borrower1(), "2026-11-05", "2026-11-10", "CHECKED_OUT")
 
-		expect(tags(await free("2026-11-16", "2026-11-17"))).not.toContain("CPE-0201")
+		expect(tags(await free("2026-11-15", "2026-11-16"))).not.toContain("CPE-0201")
+		// The effective end is today, so tomorrow is not blocked yet: F-08 accepts a request for 16-17 Nov too.
+		expect(tags(await free("2026-11-16", "2026-11-17"))).toContain("CPE-0201")
 
 		const returned = await api()
 			.post(`/api/requests/${loan.id}/return`)
@@ -137,7 +147,7 @@ describe("an overdue loan holds its item (TEST-105, AC-87)", () => {
 			.send({ condition: "GOOD" })
 		expect(returned.status).toBe(200)
 
-		expect(tags(await free("2026-11-16", "2026-11-17"))).toContain("CPE-0201")
+		expect(tags(await free("2026-11-15", "2026-11-16"))).toContain("CPE-0201")
 	})
 })
 
