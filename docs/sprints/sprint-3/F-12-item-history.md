@@ -5,7 +5,7 @@
 | **Linked requirements** | FR-19, BR-06, BR-10, BR-13, NFR-02, NFR-11, NFR-12, NFR-13 |
 | **Depends on** | F-07 (checkout and return), F-08 (overdue), F-09 (item pages) |
 | **Sprint** | 3 |
-| **Contract version** | 0.1 (draft, 2026-11-28). See [version history](#version-history). |
+| **Contract version** | 0.2 (draft, 2026-12-01). See [version history](#version-history). |
 
 ## 1. Behavior and workflow
 
@@ -18,14 +18,14 @@ left the equipment room (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`) are not
 visible on the Custodian's Requests page.
 
 Each loan shows who borrowed it, the agreed period, when it was handed over and by whom, and, if it came back, when,
-who received it, in what condition and the note. A loan that is still out shows **Checked out**, or **Overdue** when
-its due date has passed (the same derived rule as F-08, never stored).
+who received it, in what condition and the note. A loan that is still out shows **Checked out**, and also **Overdue**
+when its due date has passed (the same derived rule as F-08, never stored).
 
 ## 2. Rules, validation and failure cases
 
 | Case | Result |
 |---|---|
-| Item with loans | 200, the loans ordered by `checkedOutAt` newest first, then `id` for a stable order |
+| Item with loans | 200, the loans ordered by `checkedOutAt` newest first, then `id` ascending for a stable order |
 | Item with no loan, including a new one | 200 `[]` |
 | `RETIRED` item | 200, with its history (a Custodian can still read what happened) |
 | Unknown or malformed `:id` | 404 `NOT_FOUND` |
@@ -75,8 +75,9 @@ Read-only, **no schema change**. The existing index `[itemId, status]` on `Borro
 
 - On `/items/:id`, for a Custodian only, a section titled "Loan history" below "Booked periods".
 - One row per loan: borrower, period ("10 Nov – 12 Nov 2026"), "Handed over 10 Nov 2026, 10:30 by Custodian", and
-  either "Returned 12 Nov 2026, 15:00" with a **Good** or **Damaged** badge and the note, or the badge **Checked out**
-  / **Overdue**.
+  either "Returned 12 Nov 2026, 15:00" with a **Good** or **Damaged** badge and the note, or the badge **Checked out**,
+  with **Overdue** next to it when the due date has passed. As in F-08, Overdue is added to the status, never shown
+  instead of it.
 - Loading "Loading history…". Empty: "This item has never been lent." Error: the generic alert with **Retry**, and the
   rest of the item page keeps working.
 - At 360 px each loan stacks in one column (NFR-12). The section has a heading and the badges carry text (NFR-13).
@@ -110,3 +111,4 @@ Tests: see [sts.md](sts.md) (TEST-111 to TEST-116).
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 0.1 | 2026-11-28 | Initial contract | Sprint 3 planning |
+| 0.2 | 2026-12-01 | §2: the tie-break on `id` is ascending. §1 and §6: an overdue loan shows **Checked out** and **Overdue**, not Overdue alone. | The order was ambiguous. §6 contradicted the F-08 rule that Overdue is shown next to the status. |

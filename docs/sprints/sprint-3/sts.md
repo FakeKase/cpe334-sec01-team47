@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (STS)
 
-**Document version:** 0.3 (draft, 2026-11-29). 0.2 changes TEST-105 to follow F-11 v0.2 (AC-87). 0.3 adds the clear-one-date step to TEST-109 (F-11 v0.3, AC-91).
+**Document version:** 0.4 (draft, 2026-12-01). 0.2 changes TEST-105 to follow F-11 v0.2 (AC-87). 0.3 adds the clear-one-date step to TEST-109 (F-11 v0.3, AC-91). 0.4 follows F-12 v0.2: TEST-111 checks the `id` tie-break, TEST-115 the two badges of an overdue loan, and TEST-116 uses CPE-0301, because a damaged CPE-0202 would break TEST-41.
 Covers the Sprint 3 acceptance criteria written so far. It grows as the other Sprint 3 contracts are added.
 Levels, tools and common preconditions (test database, fixed clock **today = 2026-11-15**, `loginAs`) are the
 same as in the [Sprint 1 STS §1](../sprint-1/sts.md#1-test-levels-tools-and-environment).
@@ -45,12 +45,12 @@ Contract: [F-12](F-12-item-history.md). Files: `server/test/api/history.test.ts`
 
 | Test | AC | Level | Precondition / input | Action | Expected result |
 |---|---|---|---|---|---|
-| TEST-111 | AC-92 | API | Item X with `RETURNED` (checked out 1 Nov), `CHECKED_OUT` (9 Nov), `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`, and a loan on item Y | Custodian: `GET /api/items/X/history` | Two entries, the 9 Nov one first. No entry for the other statuses or for Y. |
+| TEST-111 | AC-92 | API | Item X with `RETURNED` (checked out 1 Nov), `CHECKED_OUT` (9 Nov), `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`, and a loan on item Y | Custodian: `GET /api/items/X/history` | Two entries, the 9 Nov one first. No entry for the other statuses or for Y. Two loans with the same `checkedOutAt` come in `id` ascending order. |
 | TEST-112 | AC-93 | API | A `DAMAGED` return with a note, a `GOOD` return, a `CHECKED_OUT` loan due 10 Nov (today 15 Nov) | Read the history | Each entry has `borrower`, `checkedOutBy`, `checkedOutAt`, `returnedTo`, `returnedAt`, `returnCondition`, `returnNote` as stored. `overdue` is true only for the last. |
 | TEST-113 | AC-94 | API | An item with no loan. A `RETIRED` item with one loan | Read both. Then an unknown uuid and `abc` | `[]` with 200. The loan with 200. 404 and 404. |
 | TEST-114 | AC-95 | API | Item with a loan | Borrower reads it, and with a malformed id. No token | 403 with no loan data. 403. 401. |
-| TEST-115 | AC-96 | Component | MSW: history with loans, an empty one, an error. A Custodian, then a Borrower | Open `/items/:id` | The section, rows and badges. "This item has never been lent." Retry on error with the item still shown. The Borrower sees no section and no history request is made. |
-| TEST-116 | AC-97 | E2E | Seeded app. A request for CPE-0202 starting today, approved through the API | Custodian: check out, return as **Damaged** with a note, open the item | The loan is first in "Loan history" with **Damaged** and the note. |
+| TEST-115 | AC-96 | Component | MSW: history with loans, an empty one, an error. A Custodian, then a Borrower | Open `/items/:id` | The section, rows and badges; an overdue loan shows **Checked out** and **Overdue**. "This item has never been lent." Retry on error with the item still shown. The Borrower sees no section and no history request is made. |
+| TEST-116 | AC-97 | E2E | Seeded app. A request for CPE-0301 starting today, approved through the API | Custodian: check out, return as **Damaged** with a note, open the item | The loan is first in "Loan history" with **Damaged** and the note. |
 
 ## F-13 Custodian dashboard
 
