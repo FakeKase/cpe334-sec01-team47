@@ -4,6 +4,7 @@ import { homeFor, useAuth } from "./auth/AuthContext"
 import { RequireAuth, RequireRole } from "./auth/guards"
 import { Header } from "./components/Header"
 import { Catalog } from "./pages/Catalog"
+import { Dashboard } from "./pages/Dashboard"
 import { ItemDetail } from "./pages/ItemDetail"
 import { EditItem, NewItem } from "./pages/ItemForm"
 import { Login } from "./pages/Login"
@@ -43,6 +44,7 @@ export function App() {
 						<Route path="/my-requests" element={<MyRequests />} />
 					</Route>
 					<Route element={<RequireRole allow="CUSTODIAN" />}>
+						<Route path="/dashboard" element={<Dashboard />} />
 						<Route path="/requests" element={<Requests />} />
 						<Route path="/overdue" element={<Overdue />} />
 						<Route path="/manage/categories" element={<ManageCategories />} />
