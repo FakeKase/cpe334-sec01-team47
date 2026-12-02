@@ -32,8 +32,8 @@ test("TEST-134 (AC-113): a Custodian downloads the report and the file holds the
 	await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible()
 
 	const [from, to] = [dayFromToday(0), dayFromToday(7)]
-	await page.getByLabel("From").fill(from)
-	await page.getByLabel("To").fill(to)
+	await page.getByLabel("From", { exact: true }).fill(from)
+	await page.getByLabel("To", { exact: true }).fill(to)
 	const downloading = page.waitForEvent("download")
 	await page.getByRole("button", { name: "Download CSV" }).click()
 	const download = await downloading
