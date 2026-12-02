@@ -5,7 +5,7 @@
 | **Linked requirements** | FR-20, FR-14, BR-09, BR-13, NFR-02, NFR-11, NFR-12, NFR-13 |
 | **Depends on** | F-05 (pending queue), F-07 (checkout and return), F-08 (overdue), F-09 (item status) |
 | **Sprint** | 3 |
-| **Contract version** | 0.1 (draft, 2026-11-28). See [version history](#version-history). |
+| **Contract version** | 0.2 (draft, 2026-12-02). See [version history](#version-history). |
 
 ## 1. Behavior and workflow
 
@@ -26,8 +26,8 @@ The numbers are derived on every read and never stored. The login landing page o
 (SDS §C3.1); the dashboard is one click away.
 
 **Deep link.** `/requests` now reads the query parameter `tab` (`pending`, `approved`, `checked-out`, `all`) and opens
-that tab. Without it, or with another value, it opens **Pending** as before. This is the only change to an existing
-screen.
+that tab. Without it, or with another value, it opens **Pending** as before. Choosing a tab by hand writes it to `tab`
+(replacing the history entry), so a reload stays on that tab. This is the only change to an existing screen.
 
 ## 2. Rules, validation and failure cases
 
@@ -105,8 +105,13 @@ Tests: see [sts.md](sts.md) (TEST-117 to TEST-125).
 5. The five counts run in a fixed number of queries and are included in the NFR-11 check in SR-03.
 6. The PR was reviewed by the other student and CI is green. The contract, STS and traceability match the code.
 
+**Known limitation:** "Checkouts due today" counts only `APPROVED` requests that start today. One that started on an
+earlier day and is still waiting to be handed over (allowed while its period runs, F-07) is not counted; it is on the
+Approved tab. Counting it would change AC-98 and AC-99 and is a new contract version.
+
 ## Version history
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 0.1 | 2026-11-28 | Initial contract | Sprint 3 planning |
+| 0.2 | 2026-12-02 | Choosing a tab writes `tab` to the URL (§1). Known limitation on "Checkouts due today" (§8). AC and tests unchanged | Implementation review |
