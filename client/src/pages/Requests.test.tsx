@@ -1,7 +1,10 @@
-import { screen, waitFor, within } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { delay, http, HttpResponse } from "msw"
+import { MemoryRouter, useLocation } from "react-router"
 
+import { App } from "../App"
+import { AuthProvider } from "../auth/AuthContext"
 import { borrower, custodian, renderApp } from "../test/render"
 import { server } from "../test/server"
 
@@ -524,5 +527,53 @@ describe("Approve reports the requests it rejected (CR-01, TEST-147, AC-126)", (
 		const { lists } = await approveWith(2)
 		expect(await screen.findByText("Request approved. 2 overlapping requests were rejected.")).toBeInTheDocument()
 		await waitFor(() => expect(lists()).toBe(2))
+	})
+})
+
+/** Shows the router's location, so the test can read what a tab click wrote to the URL. */
+function Location() {
+	const { pathname, search } = useLocation()
+	return <output aria-label="location">{pathname + search}</output>
+}
+
+const renderWithLocation = (path: string) =>
+	render(
+		<MemoryRouter initialEntries={[path]}>
+			<AuthProvider>
+				<App />
+				<Location />
+			</AuthProvider>
+		</MemoryRouter>
+	)
+
+describe("Deep link to a tab (F-13, TEST-124, AC-104)", () => {
+	const selected = async (name: string) =>
+		expect(await screen.findByRole("tab", { name })).toHaveAttribute("aria-selected", "true")
+
+	it.each([
+		["/requests?tab=approved", "Approved"],
+		["/requests?tab=checked-out", "Checked out"],
+		["/requests?tab=all", "All"],
+		["/requests", "Pending"],
+		["/requests?tab=zzz", "Pending"],
+	])("%s opens the %s tab", async (path, tab) => {
+		signIn(custodian)
+		renderApp(path)
+		await selected(tab)
+	})
+
+	it("choosing a tab by hand still works and writes it to the URL", async () => {
+		signIn(custodian)
+		renderWithLocation("/requests?tab=approved")
+		await selected("Approved")
+
+		await userEvent.click(screen.getByRole("tab", { name: "Pending" }))
+		await selected("Pending")
+		expect(screen.getByRole("status", { name: "location" })).toHaveTextContent("/requests?tab=pending")
+		expect(await screen.findByText("Borrower One")).toBeInTheDocument()
+
+		await userEvent.click(screen.getByRole("tab", { name: "Checked out" }))
+		await selected("Checked out")
+		expect(screen.getByRole("status", { name: "location" })).toHaveTextContent("/requests?tab=checked-out")
 	})
 })
