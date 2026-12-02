@@ -11,7 +11,7 @@ the product is fast, usable on a phone and usable without a mouse. See [plan.md 
 | [F-11](F-11-catalog-search.md) | Catalog search and date availability | FR-18, NFR-11 | AC-84 to AC-91 | TEST-102 to TEST-110 | Implemented and tested. Merged (#69, `d154698`), released in `v0.3.0`. Contract v0.3. |
 | [F-12](F-12-item-history.md) | Item loan history | FR-19 | AC-92 to AC-97 | TEST-111 to TEST-116 | Contract written. Not implemented. |
 | [F-13](F-13-custodian-dashboard.md) | Custodian dashboard | FR-20 | AC-98 to AC-105 | TEST-117 to TEST-125 | Implemented and tested (server, component and E2E tests passed locally on `f6ef287`). Contract v0.2. PR into `staging` pending review. |
-| [F-14](F-14-loan-report.md) | Loan report export | FR-21 | AC-106 to AC-113 | TEST-126 to TEST-134 | Contract written. Not implemented. |
+| [F-14](F-14-loan-report.md) | Loan report export | FR-21 | AC-106 to AC-113 | TEST-126 to TEST-134 | Implemented and tested (server, component and E2E tests passed locally on `5519f69`). Contract v0.2. PR into `staging` pending review. DoD 5 (the NFR-11 run) is done with SR-03. |
 | [SR-03](SR-03-product-hardening.md) | Product hardening | NFR-11, NFR-12, NFR-13 (NFR-05, NFR-14, NFR-10 optional or proposed) | AC-114 to AC-120 | TEST-135 to TEST-141 | Contract written. Not implemented. |
 | [sts.md](sts.md) | Software Test Specification | | all | TEST-94 to TEST-141 | |
 
@@ -50,7 +50,7 @@ Tanmanee (67070501082, GitHub `FakeKase`) and Jakkaphat Chalermphanaphan (670705
 | G-01 NFR-14 (AC-119) | Not implemented (CH-03) | Additive migration `LoginFailure`, failing tests, implementation | CH-03 approved (#72) | Noppawit; 2 Dec |
 | G-02 NFR-10 (AC-120) | Partly met (image tag = SHA) | `commit` in `/api/health`, smoke-test check | CH-03 approved; `deploy.yml` passes `GIT_COMMIT` | Jakkaphat; 2 Dec |
 | F-13 (AC-98 to AC-105) | Implemented and tested on `f6ef287` (contract v0.2) | PR review and merge | F-08 (done) | Jakkaphat; 3 Dec |
-| F-14 (AC-106 to AC-113) | Contract written | Failing tests, implementation, PR | F-07 (done) | Noppawit; 3 Dec |
+| F-14 (AC-106 to AC-113) | Implemented and tested on `5519f69` (contract v0.2) | PR review (Noppawit) and merge | F-07 (done) | Jakkaphat, taken over from Noppawit; 3 Dec |
 | SR-03 (AC-114 to AC-118) | Contract written | Perf script, responsive and axe runs, keyboard journeys, fixes | F-11 to F-14 done | Both; 6 Dec |
 | E2E evidence | Specs exist; not run in CI | Recorded Playwright run on each release commit | Each release | Both; with each release |
 | Final release | — | Release PR, tag `v1.0.0`, deploy, smoke test, final UAT re-tests, demo video | Everything above | Both; 12–13 Dec |
