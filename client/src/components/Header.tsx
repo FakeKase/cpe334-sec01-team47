@@ -17,6 +17,7 @@ const links: Record<Role, { to: string; label: string }[]> = {
 		{ to: "/items", label: "Catalog" },
 		{ to: "/manage/items", label: "Inventory" },
 		{ to: "/manage/categories", label: "Categories" },
+		{ to: "/reports", label: "Reports" },
 	],
 }
 

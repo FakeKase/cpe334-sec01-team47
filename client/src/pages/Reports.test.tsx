@@ -65,7 +65,8 @@ describe("Reports (F-14, TEST-133, AC-112)", () => {
 		expect(calls).toHaveLength(1)
 		expect(Object.fromEntries(calls[0])).toEqual({ from: "2026-11-01", to: "2026-11-30" })
 		expect(downloads).toEqual([{ download: "loans_2026-11-01_2026-11-30.csv", href: "blob:report" }])
-		expect(new Uint8Array(await blobs[0].arrayBuffer())).toEqual(new TextEncoder().encode(CSV))
+		// Compared as plain arrays: jsdom's Uint8Array is not the same class as Node's.
+		expect(Array.from(new Uint8Array(await blobs[0].arrayBuffer()))).toEqual(Array.from(new TextEncoder().encode(CSV)))
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:report")
 		expect(screen.getByRole("button", { name: "Download CSV" })).toBeEnabled()
 	})
