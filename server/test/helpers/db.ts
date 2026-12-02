@@ -1,4 +1,4 @@
-import { PrismaClient, type RequestStatus } from "@prisma/client"
+import { type Prisma, PrismaClient, type RequestStatus } from "@prisma/client"
 
 import { seed } from "../../prisma/seedData"
 
@@ -34,7 +34,9 @@ export async function insertRequest(
 	startDate: string,
 	dueDate: string,
 	status: RequestStatus,
-	extra: { id?: string; createdAt?: Date; rejectionReason?: string; cancelledAt?: Date } = {}
+	extra: Partial<
+		Omit<Prisma.BorrowRequestUncheckedCreateInput, "itemId" | "borrowerId" | "startDate" | "dueDate" | "status">
+	> = {}
 ) {
 	return prisma.borrowRequest.create({
 		data: {
