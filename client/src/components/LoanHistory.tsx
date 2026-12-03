@@ -58,7 +58,12 @@ function LoanRow({ loan: l }: { loan: Loan }) {
 			<p className="text-sm text-muted">
 				Handed over {formatTimestamp(l.checkedOutAt)} by {l.checkedOutBy.displayName}
 			</p>
-			{l.returnedAt && <p className="text-sm text-muted">Returned {formatTimestamp(l.returnedAt)}</p>}
+			{l.returnedAt && (
+				<p className="text-sm text-muted">
+					Returned {formatTimestamp(l.returnedAt)}
+					{l.returnedTo && ` by ${l.returnedTo.displayName}`}
+				</p>
+			)}
 			{l.returnNote && <p className="text-sm text-secondary">Note: {l.returnNote}</p>}
 		</li>
 	)
