@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (STS)
 
-**Document version:** 0.5 (draft, 2026-12-03). 0.2 changes TEST-105 to follow F-11 v0.2 (AC-87). 0.3 adds the clear-one-date step to TEST-109 (F-11 v0.3, AC-91). 0.4 follows F-14 v0.2: TEST-127 checks `Cache-Control`, TEST-128 adds the overdue loan, TEST-131 the messages and a repeated key. 0.5 follows F-12 v0.2: TEST-111 checks the `id` tie-break, TEST-115 the receiver of a returned loan and the two badges of an overdue loan, and TEST-116 uses CPE-0301, because a damaged CPE-0202 would break TEST-41.
+**Document version:** 0.6 (draft, 2026-12-03). 0.2 changes TEST-105 to follow F-11 v0.2 (AC-87). 0.3 adds the clear-one-date step to TEST-109 (F-11 v0.3, AC-91). 0.4 follows F-14 v0.2: TEST-127 checks `Cache-Control`, TEST-128 adds the overdue loan, TEST-131 the messages and a repeated key. 0.5 follows F-12 v0.2: TEST-111 checks the `id` tie-break, TEST-115 the receiver of a returned loan and the two badges of an overdue loan, and TEST-116 uses CPE-0301, because a damaged CPE-0202 would break TEST-41. 0.6 follows F-13 v0.3: adds TEST-152 (AC-130).
 Covers the Sprint 3 acceptance criteria written so far. It grows as the other Sprint 3 contracts are added.
 Levels, tools and common preconditions (test database, fixed clock **today = 2026-11-15**, `loginAs`) are the
 same as in the [Sprint 1 STS §1](../sprint-1/sts.md#1-test-levels-tools-and-environment).
@@ -68,6 +68,7 @@ Contract: [F-13](F-13-custodian-dashboard.md). Files: `server/test/api/dashboard
 | TEST-123 | AC-103 | Component | A Borrower session | Open `/dashboard` | "You are not allowed to do this", no **Dashboard** link, no request to the API. |
 | TEST-124 | AC-104 | Component | MSW: requests by status | Render `/requests?tab=approved`, `?tab=checked-out`, `/requests`, `?tab=zzz` | The Approved tab, the Checked out tab, Pending, Pending. Choosing a tab by hand still works. |
 | TEST-125 | AC-105 | E2E | Seeded app. A pending request starting today | Custodian: note the card, approve the request, open the dashboard, follow the card | "Checkouts due today" is one higher. The card opens the Approved tab, which shows that request. |
+| TEST-152 | AC-130 | Component | MSW: requests by status, a router with Back | Approve on Pending, then Back to Approved. Approve with the response held, switch to Approved, then release it. A 409 on Pending, then Approved. Check out on Approved, then Back to Checked out | The request is listed each time. Its Check out button is enabled and the 409 message is not on the Approved tab. The toast still shows. |
 
 ## F-14 Loan report export
 

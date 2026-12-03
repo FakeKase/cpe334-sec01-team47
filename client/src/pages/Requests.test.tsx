@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { delay, http, HttpResponse } from "msw"
-import { MemoryRouter, useLocation } from "react-router"
+import { MemoryRouter, useLocation, useNavigate } from "react-router"
 
 import { App } from "../App"
 import { AuthProvider } from "../auth/AuthContext"
@@ -530,10 +530,18 @@ describe("Approve reports the requests it rejected (CR-01, TEST-147, AC-126)", (
 	})
 })
 
-/** Shows the router's location, so the test can read what a tab click wrote to the URL. */
+/** Shows the router's location, so the test can read what a tab click wrote to the URL, and a browser Back button. */
 function Location() {
 	const { pathname, search } = useLocation()
-	return <output aria-label="location">{pathname + search}</output>
+	const navigate = useNavigate()
+	return (
+		<>
+			<output aria-label="location">{pathname + search}</output>
+			<button type="button" onClick={() => navigate(-1)}>
+				Browser back
+			</button>
+		</>
+	)
 }
 
 const renderWithLocation = (path: string) =>
@@ -546,10 +554,10 @@ const renderWithLocation = (path: string) =>
 		</MemoryRouter>
 	)
 
-describe("Deep link to a tab (F-13, TEST-124, AC-104)", () => {
-	const selected = async (name: string) =>
-		expect(await screen.findByRole("tab", { name })).toHaveAttribute("aria-selected", "true")
+const selected = async (name: string) =>
+	expect(await screen.findByRole("tab", { name })).toHaveAttribute("aria-selected", "true")
 
+describe("Deep link to a tab (F-13, TEST-124, AC-104)", () => {
 	it.each([
 		["/requests?tab=approved", "Approved"],
 		["/requests?tab=checked-out", "Checked out"],
@@ -575,5 +583,81 @@ describe("Deep link to a tab (F-13, TEST-124, AC-104)", () => {
 		await userEvent.click(screen.getByRole("tab", { name: "Checked out" }))
 		await selected("Checked out")
 		expect(screen.getByRole("status", { name: "location" })).toHaveTextContent("/requests?tab=checked-out")
+	})
+})
+
+describe("Each tab starts clean (F-13, TEST-152, AC-130)", () => {
+	// Inside the BR-09 window of both `ra` (20–22 Nov) and `inWindow` (15–20 Nov), so Check out is enabled.
+	beforeEach(() => vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-20T05:00:00Z") }))
+	afterEach(() => vi.useRealTimers())
+	const approvedRa = { ...ra, status: "APPROVED" }
+	const tagRa = "Rigol DS1054Z oscilloscope · CPE-0201"
+
+	it("a request approved on Pending is listed on the Approved tab reached with Back", async () => {
+		signIn(custodian, { approved: [approvedRa] })
+		onDecision("approve", () => HttpResponse.json(approvedRa))
+		renderWithLocation("/requests?tab=approved")
+		await selected("Approved")
+		expect(await screen.findByText(tagRa)).toBeInTheDocument()
+
+		await userEvent.click(screen.getByRole("link", { name: "Requests" }))
+		await selected("Pending")
+		await userEvent.click(within(await rowOf(tagRa)).getByRole("button", { name: "Approve" }))
+		expect(await screen.findByText("Request approved")).toBeInTheDocument()
+
+		await userEvent.click(screen.getByRole("button", { name: "Browser back" }))
+		await selected("Approved")
+		expect(await screen.findByText(tagRa)).toBeInTheDocument()
+	})
+
+	it("an approval that finishes after the tab changed does not hide the request there", async () => {
+		signIn(custodian, { approved: [approvedRa] })
+		let release!: () => void
+		const held = new Promise<void>((resolve) => (release = resolve))
+		onDecision("approve", async () => {
+			await held
+			return HttpResponse.json(approvedRa)
+		})
+		renderApp("/requests")
+		await userEvent.click(within(await rowOf(tagRa)).getByRole("button", { name: "Approve" }))
+
+		await openTab("Approved")
+		const row = within(await rowOf(tagRa))
+		expect(row.getByRole("button", { name: "Check out" })).not.toBeDisabled()
+		release()
+		expect(await screen.findByText("Request approved")).toBeInTheDocument()
+		expect(screen.getByText(tagRa)).toBeInTheDocument()
+	})
+
+	it("a 409 on Pending does not show on the request's row on the Approved tab", async () => {
+		signIn(custodian, { approved: [approvedRa] })
+		const message = "This request was already decided."
+		onDecision("approve", () => HttpResponse.json({ error: { code: "CONFLICT", message } }, { status: 409 }))
+		renderApp("/requests")
+		const pending = within(await rowOf(tagRa))
+		await userEvent.click(pending.getByRole("button", { name: "Approve" }))
+		expect(await pending.findByRole("alert")).toHaveTextContent(message)
+
+		await openTab("Approved")
+		const row = within(await rowOf(tagRa))
+		expect(row.queryByRole("alert")).not.toBeInTheDocument()
+	})
+
+	it("a request checked out on Approved is listed on the Checked out tab reached with Back", async () => {
+		const outH1 = { ...inWindow, status: "CHECKED_OUT", checkedOutAt: "2026-11-20T05:00:00.000Z" }
+		signIn(custodian, { approved: [inWindow], checkedOut: [outH1] })
+		onFlow("checkout", () => HttpResponse.json(outH1))
+		const tagH1 = label("Fluke 117 multimeter", "CPE-0202")
+		renderWithLocation("/requests?tab=checked-out")
+		expect(await rowOf(tagH1)).toBeInTheDocument()
+
+		await userEvent.click(screen.getByRole("link", { name: "Requests" }))
+		await openTab("Approved")
+		await userEvent.click(within(await rowOf(tagH1)).getByRole("button", { name: "Check out" }))
+		expect(await screen.findByText("Item checked out")).toBeInTheDocument()
+
+		await userEvent.click(screen.getByRole("button", { name: "Browser back" }))
+		await selected("Checked out")
+		expect(await screen.findByText(tagH1)).toBeInTheDocument()
 	})
 })
