@@ -24,7 +24,7 @@ export function ItemDetail() {
 				← Back to catalog
 			</Link>
 			<div className="mt-3 flex flex-wrap items-center gap-3">
-				<h1 className="text-2xl font-semibold">{item.name}</h1>
+				<h1 className="min-w-0 text-2xl font-semibold break-words">{item.name}</h1>
 				<StatusBadge item={item} />
 				{user?.role === "CUSTODIAN" && (
 					<Link to={`/manage/items/${item.id}`} className={`${buttonClass("secondary")} ml-auto`}>
@@ -33,7 +33,7 @@ export function ItemDetail() {
 				)}
 			</div>
 
-			<dl className="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
+			<dl className="mt-4 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1 break-words">
 				<dt className="text-muted">Asset tag</dt>
 				<dd>{item.assetTag}</dd>
 				<dt className="text-muted">Category</dt>
