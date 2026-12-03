@@ -18,7 +18,7 @@ export const fixtureOptions = {
 
 /** Empty every table and reload the deterministic fixture (call in beforeEach). */
 export async function resetDb() {
-	await prisma.$executeRaw`TRUNCATE "BorrowRequest", "Session", "Item", "Category", "User" RESTART IDENTITY CASCADE`
+	await prisma.$executeRaw`TRUNCATE "BorrowRequest", "Session", "Item", "Category", "User", "LoginFailure" RESTART IDENTITY CASCADE`
 	await seed(prisma, fixtureOptions)
 }
 
