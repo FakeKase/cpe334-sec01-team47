@@ -1,6 +1,6 @@
 # Part B (2/2) — Requirements Traceability
 
-**Document version:** 0.4 (draft, 2026-11-29). 0.4 adds CH-04 (CR-01). 0.3 adds CH-03, the open Sprint 2 gaps and §B4 verification results.
+**Document version:** 0.5 (draft, 2026-12-03). 0.5 records the SR-03 implementation and its checks. 0.4 adds CH-04 (CR-01). 0.3 adds CH-03, the open Sprint 2 gaps and §B4 verification results.
 
 Each baseline requirement is mapped to the feature or system responsibility that delivers it, the sprint
 that establishes it and how it is verified. Sprint 1 rows give the exact acceptance criteria (AC) and test
@@ -67,11 +67,11 @@ verification. Their AC and tests are written when those contracts are prepared.
 | NFR-07 Persistence | SR-02 | 2 | Lab 5 C-05: record before/after restart and redeploy |
 | NFR-08 Config and secrets | SR-02 | 2 | Lab 5 C-03 fresh clone; secret scanning enabled |
 | NFR-09 Quality gate | SR-02 | 2 | Lab 5 C-01, C-02 |
-| NFR-10 Traceable releases | SR-02; runtime commit moved to SR-03 by CH-03 | 2 (part 3) | Lab 5 C-06: the image is tagged with the full commit SHA and each deploy run names it (met). `/api/health` commit: **not implemented** (gap G-02), planned AC-120 / TEST-141 in SR-03 |
-| NFR-11 Performance | SR-03 (with F-11) | 3 | Planned: AC-114 / TEST-135 (`bun run perf`, 500 items and 5,000 requests, 50 sequential calls, p95 < 500 ms). Contract written, not implemented. |
-| NFR-12 Responsive UI | SR-03 | 3 | Planned: AC-115 / TEST-136 (Playwright 360 × 640 on every screen, no horizontal scroll) + manual check. Contract written, not implemented. |
-| NFR-13 Accessibility basics | SR-03 | 3 | Planned: AC-116, AC-117 / TEST-137, TEST-138 (axe-core in both themes, keyboard-only journeys). Contract written, not implemented. |
-| NFR-14 Login throttling | SR-03 (moved back from SR-02 by CH-03) | 3 | **Not implemented** (gap G-01). Planned: AC-119 / TEST-140, API test of the 6th attempt → 429 |
+| NFR-10 Traceable releases | SR-02; runtime commit moved to SR-03 by CH-03 | 2 (part 3) | Lab 5 C-06: the image is tagged with the full commit SHA and each deploy run names it (met). `/api/health` commit: AC-120 / TEST-141, passed locally (SR-03 PR pending review); not yet seen on a deployed service |
+| NFR-11 Performance | SR-03 (with F-11) | 3 | AC-114 / TEST-135 (`bun run perf`, 500 items and 5,000 requests, 50 sequential calls, p95 < 500 ms): passed locally, [results](sprints/sprint-3/SR-03-evidence.md) |
+| NFR-12 Responsive UI | SR-03 | 3 | AC-115 / TEST-136 (Playwright 360 × 640 on every screen, no horizontal scroll, 44 px controls): passed locally. No manual check on a physical phone yet |
+| NFR-13 Accessibility basics | SR-03 | 3 | AC-116, AC-117 / TEST-137, TEST-138 (axe-core in both themes, keyboard-only journeys): passed locally |
+| NFR-14 Login throttling | SR-03 (moved back from SR-02 by CH-03) | 3 | AC-119 / TEST-140, API tests of the 6th attempt → 429: passed locally (SR-03 PR pending review) |
 
 ## B2. Coverage check
 
@@ -89,6 +89,8 @@ verification. Their AC and tests are written when those contracts are prepared.
   is reported complete for F-06 to F-09 and the SR-02 pipeline, and incomplete for these two items.
 - **Known verification gap:** NFR-07 to NFR-10 rely on Lab 5 evidence (CI runs, screenshots), not only on
   unit or API tests.
+- **SR-03 (2026-12-03):** G-01 and G-02 are implemented in SR-03 and stay open until merged and, for G-02, seen on a
+  deployed service. The optional database guard for NFR-05 (AC-118) was not done; the row lock covers NFR-05.
 
 ## B3. Approved changes
 
@@ -136,6 +138,6 @@ their own API tests). It is not counted as coverage.
 | F-12 History | AC-92 to AC-97 | TEST-111 to TEST-116 | `server/test/api/history.test.ts`, `client/src/pages/ItemDetail.test.tsx`, `e2e/history.spec.ts` | Yes (`6ce6e30`, F-12 PR) | Passed locally on `6ce6e30` | TEST-116 passed locally on `6ce6e30` | — |
 | F-13 Dashboard | AC-98 to AC-105, AC-130 | TEST-117 to TEST-125, TEST-152 | `server/test/api/dashboard.test.ts`, `client/src/pages/Dashboard.test.tsx`, `client/src/pages/Requests.test.tsx`, `e2e/dashboard.spec.ts` | Yes (`f6ef287`, #77; AC-130 in PR #78) | Passed locally on `f6ef287`; TEST-152 passed locally in PR #78 | TEST-125 passed locally on `f6ef287` | — |
 | F-14 Report | AC-106 to AC-113 | TEST-126 to TEST-134 | `server/test/unit/csv.test.ts`, `server/test/api/report.test.ts`, `client/src/pages/Reports.test.tsx`, `e2e/report.spec.ts` | Yes (`2c64779`, F-14 PR) | Passed locally on `2c64779` | TEST-134 passed locally on `2c64779` | — |
-| SR-03 | AC-114 to AC-120 | TEST-135 to TEST-141 | — | No (contract only) | Not run | Not run | — |
+| SR-03 | AC-114 to AC-120 (AC-118 not done) | TEST-135 to TEST-141 | `server/test/unit/perf.test.ts`, `server/test/api/throttle.test.ts`, `health.test.ts`, `e2e/hardening.spec.ts`, `deploy/tests/` | In review (SR-03 PRs) | Passed locally on `bbc5f99` ([results](sprints/sprint-3/SR-03-evidence.md)) | TEST-136 to TEST-138 passed locally on `bbc5f99` | — |
 | UAT-D01 (F-02) | AC-128 | TEST-149, TEST-150 | `server/test/api/catalog.test.ts`, `seed.test.ts` (PR #70) | Yes (PR #70) | Passed locally on `6f9d284` | — | `v0.3.0` (release PR #73); UAT re-test pending |
 | CR-01 (F-05) | AC-121 to AC-127, AC-129 | TEST-142 to TEST-148, TEST-151 | failing tests at `c8528d0` | No (contract in review, PR #66) | Red only | — | — |
