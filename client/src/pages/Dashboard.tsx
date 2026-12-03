@@ -45,9 +45,9 @@ export function Dashboard() {
 								<Link
 									to={c.to}
 									aria-label={`${c.label}: ${state.data[c.key]}`}
-									className={`${card} flex h-full flex-col gap-1 p-4 hover:border-line-strong md:px-5`}>
-									<span className="text-[28px] leading-9 font-semibold">{state.data[c.key]}</span>
+									className={`${card} flex h-full flex-col-reverse justify-end gap-1 p-4 hover:border-line-strong md:px-5`}>
 									<span className="text-secondary">{c.label}</span>
+									<span className="text-[28px] leading-9 font-semibold">{state.data[c.key]}</span>
 								</Link>
 							</li>
 						))}
