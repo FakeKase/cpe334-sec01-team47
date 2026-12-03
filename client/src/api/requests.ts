@@ -56,6 +56,9 @@ const timeZone = import.meta.env.VITE_APP_TIMEZONE || "Asia/Bangkok"
 /** Today as YYYY-MM-DD in `timeZone`, the "today" that BR-01 compares against. */
 export const today = () => new Date().toLocaleDateString("en-CA", { timeZone })
 
+/** Days from start to end, both ends counted, as the server counts them (SRS Q-04). Both are YYYY-MM-DD. */
+export const inclusiveDays = (start: string, end: string) => (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1
+
 /** Whole days from `ymd` to today, e.g. how long a loan is overdue. */
 export const daysSince = (ymd: string) => Math.round((Date.parse(today()) - Date.parse(ymd)) / 86_400_000)
 
