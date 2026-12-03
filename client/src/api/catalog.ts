@@ -30,7 +30,7 @@ export type ItemDetail = ItemSummary & {
 
 export const availability = (item: Pick<ItemSummary, "status" | "availableToday">) =>
 	item.status === "RETIRED"
-		? { label: "Retired", tone: "bg-subtle text-muted border-line-strong" }
+		? { label: "Retired", tone: "bg-subtle text-secondary border-line-strong" }
 		: item.status === "MAINTENANCE"
 			? { label: "Under maintenance", tone: "bg-error-bg text-error-fg border-error-border" }
 			: item.availableToday
