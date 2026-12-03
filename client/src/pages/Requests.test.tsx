@@ -587,6 +587,9 @@ describe("Deep link to a tab (F-13, TEST-124, AC-104)", () => {
 })
 
 describe("Each tab starts clean (F-13, TEST-152, AC-130)", () => {
+	// Inside the BR-09 window of both `ra` (20–22 Nov) and `inWindow` (15–20 Nov), so Check out is enabled.
+	beforeEach(() => vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-20T05:00:00Z") }))
+	afterEach(() => vi.useRealTimers())
 	const approvedRa = { ...ra, status: "APPROVED" }
 	const tagRa = "Rigol DS1054Z oscilloscope · CPE-0201"
 
@@ -641,25 +644,20 @@ describe("Each tab starts clean (F-13, TEST-152, AC-130)", () => {
 	})
 
 	it("a request checked out on Approved is listed on the Checked out tab reached with Back", async () => {
-		vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-15T05:00:00Z") })
-		const outH1 = { ...inWindow, status: "CHECKED_OUT", checkedOutAt: "2026-11-15T05:00:00.000Z" }
+		const outH1 = { ...inWindow, status: "CHECKED_OUT", checkedOutAt: "2026-11-20T05:00:00.000Z" }
 		signIn(custodian, { approved: [inWindow], checkedOut: [outH1] })
 		onFlow("checkout", () => HttpResponse.json(outH1))
 		const tagH1 = label("Fluke 117 multimeter", "CPE-0202")
-		try {
-			renderWithLocation("/requests?tab=checked-out")
-			expect(await rowOf(tagH1)).toBeInTheDocument()
+		renderWithLocation("/requests?tab=checked-out")
+		expect(await rowOf(tagH1)).toBeInTheDocument()
 
-			await userEvent.click(screen.getByRole("link", { name: "Requests" }))
-			await openTab("Approved")
-			await userEvent.click(within(await rowOf(tagH1)).getByRole("button", { name: "Check out" }))
-			expect(await screen.findByText("Item checked out")).toBeInTheDocument()
+		await userEvent.click(screen.getByRole("link", { name: "Requests" }))
+		await openTab("Approved")
+		await userEvent.click(within(await rowOf(tagH1)).getByRole("button", { name: "Check out" }))
+		expect(await screen.findByText("Item checked out")).toBeInTheDocument()
 
-			await userEvent.click(screen.getByRole("button", { name: "Browser back" }))
-			await selected("Checked out")
-			expect(await screen.findByText(tagH1)).toBeInTheDocument()
-		} finally {
-			vi.useRealTimers()
-		}
+		await userEvent.click(screen.getByRole("button", { name: "Browser back" }))
+		await selected("Checked out")
+		expect(await screen.findByText(tagH1)).toBeInTheDocument()
 	})
 })
