@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { delay, http, HttpResponse } from "msw"
-import { MemoryRouter, useLocation } from "react-router"
+import { MemoryRouter, useLocation, useNavigate } from "react-router"
 
 import { App } from "../App"
 import { AuthProvider } from "../auth/AuthContext"
@@ -530,10 +530,18 @@ describe("Approve reports the requests it rejected (CR-01, TEST-147, AC-126)", (
 	})
 })
 
-/** Shows the router's location, so the test can read what a tab click wrote to the URL. */
+/** Shows the router's location, so the test can read what a tab click wrote to the URL, and a browser Back button. */
 function Location() {
 	const { pathname, search } = useLocation()
-	return <output aria-label="location">{pathname + search}</output>
+	const navigate = useNavigate()
+	return (
+		<>
+			<output aria-label="location">{pathname + search}</output>
+			<button type="button" onClick={() => navigate(-1)}>
+				Browser back
+			</button>
+		</>
+	)
 }
 
 const renderWithLocation = (path: string) =>
@@ -575,5 +583,23 @@ describe("Deep link to a tab (F-13, TEST-124, AC-104)", () => {
 		await userEvent.click(screen.getByRole("tab", { name: "Checked out" }))
 		await selected("Checked out")
 		expect(screen.getByRole("status", { name: "location" })).toHaveTextContent("/requests?tab=checked-out")
+	})
+
+	it("a request decided on one tab shows again on a tab reached with Back (review of #77)", async () => {
+		signIn(custodian, { approved: [{ ...ra, status: "APPROVED" }] })
+		onDecision("approve", () => HttpResponse.json({ ...ra, status: "APPROVED" }))
+		renderWithLocation("/requests?tab=approved")
+		await selected("Approved")
+		expect(await screen.findByText("Borrower One")).toBeInTheDocument()
+
+		await userEvent.click(screen.getByRole("link", { name: "Requests" }))
+		await selected("Pending")
+		const row = within(await rowOf("Rigol DS1054Z oscilloscope · CPE-0201"))
+		await userEvent.click(row.getByRole("button", { name: "Approve" }))
+		expect(await screen.findByText("Request approved")).toBeInTheDocument()
+
+		await userEvent.click(screen.getByRole("button", { name: "Browser back" }))
+		await selected("Approved")
+		expect(await screen.findByText("Borrower One")).toBeInTheDocument()
 	})
 })
