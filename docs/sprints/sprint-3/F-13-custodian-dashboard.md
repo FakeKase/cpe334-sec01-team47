@@ -5,7 +5,7 @@
 | **Linked requirements** | FR-20, FR-14, BR-09, BR-13, NFR-02, NFR-11, NFR-12, NFR-13 |
 | **Depends on** | F-05 (pending queue), F-07 (checkout and return), F-08 (overdue), F-09 (item status) |
 | **Sprint** | 3 |
-| **Contract version** | 0.2 (draft, 2026-12-02). See [version history](#version-history). |
+| **Contract version** | 0.3 (draft, 2026-12-03). See [version history](#version-history). |
 
 ## 1. Behavior and workflow
 
@@ -27,7 +27,9 @@ The numbers are derived on every read and never stored. The login landing page o
 
 **Deep link.** `/requests` now reads the query parameter `tab` (`pending`, `approved`, `checked-out`, `all`) and opens
 that tab. Without it, or with another value, it opens **Pending** as before. Choosing a tab by hand writes it to `tab`
-(replacing the history entry), so a reload stays on that tab. This is the only change to an existing screen.
+(replacing the history entry), so a reload stays on that tab. Each tab starts clean however it is reached (a click, a
+link or Back): a row handled or refused on one tab is not hidden and carries no error on another, even when the call
+finishes after the tab changed. This is the only change to an existing screen.
 
 ## 2. Rules, validation and failure cases
 
@@ -93,8 +95,9 @@ Read-only, **no schema change**. Five counts over existing columns and indexes (
 | **AC-103** | **UI:** the Custodian sees five cards with the counts and links to the targets in §1. A Borrower has no link and is not allowed on `/dashboard`. Loading and error states work. |
 | **AC-104** | **Deep link:** `/requests?tab=approved` opens the Approved tab, `?tab=checked-out` the Checked out tab, and a missing or unknown `tab` the Pending tab. Choosing a tab by hand still works. |
 | **AC-105** | **Journey (E2E):** a Custodian approves a request that starts today, opens the dashboard, sees "Checkouts due today" go up by one, follows the card and finds that request on the Approved tab. |
+| **AC-130** | **Tab state:** a request approved on Pending, or checked out on Approved, is listed on the tab the server puts it in when the Custodian reaches that tab by Back, and also when the tab changes before the call finishes. A row error from one tab does not show on another. |
 
-Tests: see [sts.md](sts.md) (TEST-117 to TEST-125).
+Tests: see [sts.md](sts.md) (TEST-117 to TEST-125, TEST-152).
 
 ## 8. Definition of Done
 
@@ -115,3 +118,4 @@ Approved tab. Counting it would change AC-98 and AC-99 and is a new contract ver
 |---|---|---|---|
 | 0.1 | 2026-11-28 | Initial contract | Sprint 3 planning |
 | 0.2 | 2026-12-02 | Choosing a tab writes `tab` to the URL (§1). Known limitation on "Checkouts due today" (§8). AC and tests unchanged | Implementation review |
+| 0.3 | 2026-12-03 | Each tab starts clean, including after Back and for a call that finishes after the tab changed (§1). Adds AC-130 and TEST-152 | Review of PR #77 and #78 |
