@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react"
 
 import { ApiError, api } from "../api/client"
+import { inclusiveDays } from "../api/requests"
 import { border, describedBy, FieldError, input } from "../components/form"
 import { Alert, buttonClass } from "../components/states"
 import { Toast } from "../components/Toast"
@@ -11,27 +12,30 @@ const MAX_DAYS = 366
 type Field = "from" | "to"
 type FieldErrors = Partial<Record<Field, string>>
 
-const dayNumber = (ymd: string) => Date.parse(`${ymd}T00:00:00Z`) / 86_400_000
-
 /** F-14 §2, with the server's messages. The server checks again and decides. */
 function validate(from: string, to: string): FieldErrors {
 	const errors: FieldErrors = {}
 	if (!from) errors.from = "From is required."
 	if (!to) errors.to = "To is required."
 	else if (from && to < from) errors.to = "To must be on or after From."
-	else if (from && dayNumber(to) - dayNumber(from) + 1 > MAX_DAYS)
-		errors.to = `The range can be at most ${MAX_DAYS} days.`
+	else if (from && inclusiveDays(from, to) > MAX_DAYS) errors.to = `The range can be at most ${MAX_DAYS} days.`
 	return errors
 }
 
-/** A link cannot send the Bearer token, so the file is fetched and handed to the browser as an object URL (F-14 §1). */
+/**
+ * A link cannot send the Bearer token, so the file is fetched and handed to the browser as an object URL (F-14 §1).
+ * The anchor is attached while it is clicked, and the URL is revoked later: Firefox and Safari can start the download
+ * after click() returns.
+ */
 function save(blob: Blob, filename: string) {
 	const url = URL.createObjectURL(blob)
 	const a = document.createElement("a")
 	a.href = url
 	a.download = filename
+	document.body.append(a)
 	a.click()
-	URL.revokeObjectURL(url)
+	a.remove()
+	setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
 /** F-14 (FR-21): a Custodian downloads every request whose loan period touches a date range, as CSV. */

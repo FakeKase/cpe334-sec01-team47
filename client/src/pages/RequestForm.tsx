@@ -2,7 +2,7 @@ import { type FormEvent, useState } from "react"
 import { Link, useNavigate } from "react-router"
 
 import { ApiError, api } from "../api/client"
-import { type BorrowRequest, formatDate, today } from "../api/requests"
+import { type BorrowRequest, formatDate, inclusiveDays, today } from "../api/requests"
 import { useApi } from "../api/useApi"
 import { border, describedBy, FieldError, input } from "../components/form"
 import { Alert, buttonClass } from "../components/states"
@@ -13,8 +13,6 @@ const MAX_DAYS = 14
 type Field = "startDate" | "dueDate" | "purpose"
 type FieldErrors = Partial<Record<Field, string>>
 
-const dayNumber = (ymd: string) => Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)) / 86_400_000
-
 /** Required fields and BR-01, with the messages of the contract (F-03 §1 step 2). The server checks them again. */
 function validate(startDate: string, dueDate: string, purpose: string): FieldErrors {
 	const errors: FieldErrors = {}
@@ -23,8 +21,7 @@ function validate(startDate: string, dueDate: string, purpose: string): FieldErr
 
 	if (!dueDate) errors.dueDate = "Due date is required."
 	else if (startDate && dueDate < startDate) errors.dueDate = "Due date must be on or after the start date."
-	else if (startDate && dayNumber(dueDate) - dayNumber(startDate) + 1 > MAX_DAYS)
-		errors.dueDate = "A loan can be at most 14 days."
+	else if (startDate && inclusiveDays(startDate, dueDate) > MAX_DAYS) errors.dueDate = "A loan can be at most 14 days."
 
 	const length = purpose.trim().length
 	if (length === 0) errors.purpose = "Purpose is required."
