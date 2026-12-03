@@ -217,6 +217,13 @@ export function Requests() {
 	const overdue = useApi<BorrowRequest[]>(tab === "approved" ? "/requests?overdue=true" : null).state
 	const outItems = new Set(overdue.status === "ok" ? overdue.data.filter((r) => r.overdue).map((r) => r.item.id) : [])
 	const [decided, setDecided] = useState<ReadonlySet<string>>(new Set())
+	// A row that was handled on one tab can still be listed by the server on another, so start each tab clean, however
+	// the tab changed (a click, a link or Back).
+	const [shownTab, setShownTab] = useState(tab)
+	if (shownTab !== tab) {
+		setShownTab(tab)
+		setDecided(new Set())
+	}
 	const [rows, setRows] = useState<Record<string, RowState>>({})
 	const [rejecting, setRejecting] = useState<BorrowRequest | null>(null)
 	const [returning, setReturning] = useState<BorrowRequest | null>(null)
@@ -285,10 +292,8 @@ export function Requests() {
 		}
 	}
 
-	// A row that was handled on one tab can still be listed by the server on another, so start each tab clean.
 	function openTab(next: Tab) {
 		setParams({ tab: next }, { replace: true })
-		setDecided(new Set())
 	}
 
 	const queue = state.status === "ok" ? state.data.filter((r) => tab === "all" || !decided.has(r.id)) : []
