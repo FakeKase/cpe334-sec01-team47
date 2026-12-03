@@ -33,7 +33,7 @@ verification. Their AC and tests are written when those contracts are prepared.
 | FR-18 Search / availability | F-11 | 3 | AC-84 to AC-91 / TEST-102 to TEST-110 (API keyword, combined filters, overlap and overdue boundaries, validation, access; component; E2E). Run on 5d2834b: all pass (see the F-11 PR). |
 | FR-19 Item history | F-12 | 3 | Planned: AC-92 to AC-97 / TEST-111 to TEST-116 (API content, order, empty and retired, role; component; E2E). Contract written, not implemented. |
 | FR-20 Dashboard | F-13 | 3 | AC-98 to AC-105 / TEST-117 to TEST-125 (API counts against a fixture, day boundaries, consistency with the lists, role; component; E2E). Run on `f6ef287`: all pass (see the F-13 PR). |
-| FR-21 CSV report | F-14 | 3 | Planned: AC-106 to AC-113 / TEST-126 to TEST-134 (unit CSV writer, API rows, range rule, quoting, formula guard, validation, role; component; E2E). Contract written, not implemented. |
+| FR-21 CSV report | F-14 | 3 | AC-106 to AC-113 / TEST-126 to TEST-134 (unit CSV writer, API rows, range rule, quoting, formula guard, validation, role; component; E2E). Run on `2c64779`: all pass (see the F-14 PR); later commits change docs only. |
 
 ### Business rules
 
@@ -134,6 +134,7 @@ their own API tests). It is not counted as coverage.
 | F-10 Categories | AC-77 to AC-83 | TEST-94 to TEST-101 | `server/test/api/categories.test.ts`, `client/src/pages/ManageCategories.test.tsx`, `e2e/categories.spec.ts` | Yes (PR #64) | Passed (R2, R4) | TEST-101 passed (R3, R4) | `v0.3.0` (release PR #73) |
 | F-11 Search | AC-84 to AC-91 | TEST-102 to TEST-110 | `server/test/api/search.test.ts`, `client/src/pages/Catalog.test.tsx`, `e2e/search.spec.ts` | Yes (PR #69, `d154698`) | Passed (R4) | TEST-110 passed (R4) | `v0.3.0` (release PR #73) |
 | F-13 Dashboard | AC-98 to AC-105 | TEST-117 to TEST-125 | `server/test/api/dashboard.test.ts`, `client/src/pages/Dashboard.test.tsx`, `client/src/pages/Requests.test.tsx`, `e2e/dashboard.spec.ts` | Yes (`f6ef287`, F-13 PR) | Passed locally on `f6ef287` | TEST-125 passed locally on `f6ef287` | — |
-| F-12, F-14, SR-03 | AC-92 to AC-97, AC-106 to AC-120 | TEST-111 to TEST-116, TEST-126 to TEST-141 | — | No (contract only) | Not run | Not run | — |
+| F-14 Report | AC-106 to AC-113 | TEST-126 to TEST-134 | `server/test/unit/csv.test.ts`, `server/test/api/report.test.ts`, `client/src/pages/Reports.test.tsx`, `e2e/report.spec.ts` | Yes (`2c64779`, F-14 PR) | Passed locally on `2c64779` | TEST-134 passed locally on `2c64779` | — |
+| F-12, SR-03 | AC-92 to AC-97, AC-114 to AC-120 | TEST-111 to TEST-116, TEST-135 to TEST-141 | — | No (contract only) | Not run | Not run | — |
 | UAT-D01 (F-02) | AC-128 | TEST-149, TEST-150 | `server/test/api/catalog.test.ts`, `seed.test.ts` (PR #70) | Yes (PR #70) | Passed locally on `6f9d284` | — | `v0.3.0` (release PR #73); UAT re-test pending |
 | CR-01 (F-05) | AC-121 to AC-127, AC-129 | TEST-142 to TEST-148, TEST-151 | failing tests at `c8528d0` | No (contract in review, PR #66) | Red only | — | — |
