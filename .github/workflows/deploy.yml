@@ -167,6 +167,8 @@ jobs:
           tags: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.TEAM }}/${{ env.TEAM }}:${{ env.IMAGE_TAG }}
           push: true
           cache-from: type=gha
+          build-args: |
+            GIT_COMMIT=${{ env.IMAGE_TAG }}
 
       # ------------------------------------------------------------------------
       # 5. Verify image -> run migration job -> update the Cloud Run service
@@ -189,6 +191,8 @@ jobs:
           # Optional login check: set BOTH (variable + secret) or neither.
           SMOKE_EMAIL: ${{ vars.SMOKE_EMAIL }}
           SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+          # NFR-10: the running commit must be the image tag. ROLLBACK (job env) allows an image from before the field.
+          EXPECTED_COMMIT: ${{ env.IMAGE_TAG }}
         run: python3 deploy/smoke_test.py "$SERVICE_URL"
 
       # ------------------------------------------------------------------------
