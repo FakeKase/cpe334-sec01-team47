@@ -5,11 +5,13 @@ import { type Clock, systemClock } from "./clock"
 import { errorHandler } from "./middleware/errorHandler"
 import { authRoutes } from "./routes/auth"
 import { catalogRoutes } from "./routes/catalog"
+import { dashboardRoutes } from "./routes/dashboard"
 import { healthRoutes } from "./routes/health"
 import { requestRoutes } from "./routes/requests"
 import { authService } from "./services/authService"
 import { catalogService } from "./services/catalogService"
 import { categoryService } from "./services/categoryService"
+import { dashboardService } from "./services/dashboardService"
 import { inventoryService } from "./services/inventoryService"
 import { requestService } from "./services/requestService"
 
@@ -27,12 +29,14 @@ export function createApp({ prisma, clock = systemClock, sessionTtlHours = 8, ti
 	const requests = requestService({ prisma, clock, timeZone })
 	const inventory = inventoryService({ prisma, clock, catalog })
 	const categories = categoryService(prisma)
+	const dashboard = dashboardService({ prisma, clock, timeZone })
 	const app = new Elysia({ prefix: "/api" })
 		.use(errorHandler)
 		.use(healthRoutes(prisma))
 		.use(authRoutes(auth))
 		.use(catalogRoutes(auth, catalog, inventory, categories))
 		.use(requestRoutes(auth, requests))
+		.use(dashboardRoutes(auth, dashboard))
 
 	// Forces an unexpected error so tests can check the 500 body (AC-08). Never mounted outside tests.
 	if (process.env.NODE_ENV === "test") {

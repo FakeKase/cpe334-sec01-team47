@@ -11,6 +11,7 @@ const links: Record<Role, { to: string; label: string }[]> = {
 		{ to: "/my-requests", label: "My requests" },
 	],
 	CUSTODIAN: [
+		{ to: "/dashboard", label: "Dashboard" },
 		{ to: "/requests", label: "Requests" },
 		{ to: "/overdue", label: "Overdue" },
 		{ to: "/items", label: "Catalog" },

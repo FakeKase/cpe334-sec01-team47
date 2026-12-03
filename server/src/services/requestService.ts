@@ -3,7 +3,7 @@ import type { ItemStatus, Prisma, PrismaClient, RequestStatus, ReturnCondition, 
 import { type Clock, today } from "../clock"
 import { checkoutWindow } from "../domain/checkoutWindow"
 import { validateLoanPeriod } from "../domain/loanPeriod"
-import { effectiveEnd } from "../domain/overdue"
+import { effectiveEnd, overdueWhere } from "../domain/overdue"
 import { periodsOverlap } from "../domain/overlap"
 import { canTransition } from "../domain/transitions"
 import { AppError, notFound } from "../errors"
@@ -30,9 +30,6 @@ const scope = (user: Caller): Prisma.BorrowRequestWhereInput =>
 
 const invalidTransition = (message = "Only pending requests can be approved or rejected.") =>
 	new AppError("INVALID_TRANSITION", 409, message)
-
-/** FR-14: a CHECKED_OUT request whose due date is before `today` (F-08). */
-const overdueWhere = (today: string) => ({ status: "CHECKED_OUT" as const, dueDate: { lt: new Date(today) } })
 
 type Decision = { status: "APPROVED" } | { status: "REJECTED"; rejectionReason: string }
 

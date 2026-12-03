@@ -1,4 +1,5 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react"
+import { useSearchParams } from "react-router"
 
 import { api, type ApiError } from "../api/client"
 import { type BorrowRequest, dayMonth, formatPeriod, formatTimestamp, today } from "../api/requests"
@@ -208,7 +209,9 @@ function RejectDialog({ onCancel, onConfirm }: { onCancel: () => void; onConfirm
 /** F-05: the Custodian's pending queue (oldest first, ordered by the server) and every request under All.
  * F-07 adds the Approved tab (hand over) and the Checked out tab (take back). */
 export function Requests() {
-	const [tab, setTab] = useState<Tab>("pending")
+	// F-13: `?tab=` opens that tab (a deep link from the dashboard); anything else opens Pending.
+	const [params, setParams] = useSearchParams()
+	const tab = tabs.find((t) => t.id === params.get("tab"))?.id ?? "pending"
 	const { state, retry } = useApi<BorrowRequest[]>(tabs.find((t) => t.id === tab)!.path)
 	// F-08: an item on an overdue loan cannot be handed over again until it comes back.
 	const overdue = useApi<BorrowRequest[]>(tab === "approved" ? "/requests?overdue=true" : null).state
@@ -241,7 +244,11 @@ export function Requests() {
 			setRows((s) => ({ ...s, [r.id]: {} }))
 			// CR-01 (AC-126): an approval can reject overlapping requests. Say how many and reload the Pending list.
 			const n = action === "approve" ? (res?.autoRejectedCount ?? 0) : 0
-			showToast(n > 0 ? `${toasts.approve}. ${n} overlapping ${n === 1 ? "request was" : "requests were"} rejected.` : toasts[action])
+			showToast(
+				n > 0
+					? `${toasts.approve}. ${n} overlapping ${n === 1 ? "request was" : "requests were"} rejected.`
+					: toasts[action]
+			)
 			if (n > 0) retry()
 		} catch (e) {
 			setRows((s) => ({ ...s, [r.id]: { error: (e as ApiError).message } }))
@@ -280,7 +287,7 @@ export function Requests() {
 
 	// A row that was handled on one tab can still be listed by the server on another, so start each tab clean.
 	function openTab(next: Tab) {
-		setTab(next)
+		setParams({ tab: next }, { replace: true })
 		setDecided(new Set())
 	}
 
