@@ -36,3 +36,23 @@ export const availability = (item: Pick<ItemSummary, "status" | "availableToday"
 			: item.availableToday
 				? { label: "Available today", tone: "bg-info-bg text-info-fg border-info-border" }
 				: { label: "Booked today", tone: "bg-surface text-muted border-line-strong" }
+
+type Person = { id: string; displayName: string }
+
+/** One loan in an item's history: a request that was handed over (F-12 §4). The return fields are null while it is out. */
+export type Loan = {
+	requestId: string
+	status: "CHECKED_OUT" | "RETURNED"
+	/** A CHECKED_OUT loan past its due date (F-08), derived by the server. */
+	overdue: boolean
+	borrower: Person
+	startDate: string
+	dueDate: string
+	purpose: string
+	checkedOutBy: Person
+	checkedOutAt: string
+	returnedTo: Person | null
+	returnedAt: string | null
+	returnCondition: "GOOD" | "DAMAGED" | null
+	returnNote: string | null
+}

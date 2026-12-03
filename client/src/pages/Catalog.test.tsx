@@ -131,7 +131,10 @@ describe("Item detail (F-02)", () => {
 
 	it("shows details and booked periods, with the borrower name for a Custodian", async () => {
 		signIn(custodian)
-		server.use(http.get("/api/items/i1", () => HttpResponse.json(detail())))
+		server.use(
+			http.get("/api/items/i1", () => HttpResponse.json(detail())),
+			http.get("/api/items/i1/history", () => HttpResponse.json([]))
+		)
 		renderApp("/items/i1")
 
 		expect(await screen.findByRole("heading", { name: "Rigol DS1054Z oscilloscope" })).toBeInTheDocument()

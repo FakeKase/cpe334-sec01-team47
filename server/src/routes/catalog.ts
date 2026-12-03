@@ -81,6 +81,8 @@ export const catalogRoutes = (
 			transform: requireRole("CUSTODIAN"),
 		})
 		.get("/items/:id", ({ params, user }) => catalog.getItem(params.id, user.role))
+		// F-12: the role is checked before the item is looked up, so a Borrower gets 403 even for a malformed id.
+		.get("/items/:id/history", ({ params }) => catalog.getHistory(params.id), { transform: requireRole("CUSTODIAN") })
 		.post(
 			"/items",
 			async ({ body, set }) => {
