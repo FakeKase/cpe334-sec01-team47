@@ -7,7 +7,8 @@
 		"generate": "prisma generate",
 		"typecheck": "tsc --noEmit",
 		"test": "bun --env-file=test/.env.test --bun vitest run",
-		"prisma:seed": "bun prisma/seed.ts"
+		"prisma:seed": "bun prisma/seed.ts",
+		"perf": "bun scripts/perf.ts"
 	},
 	"dependencies": {
 		"@prisma/client": "^6.19.3",
