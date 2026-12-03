@@ -28,7 +28,7 @@ and ends inside it is included, and an overdue loan that is still out is in the 
 | Valid range with requests | 200, `text/csv`, a header row and one row per request |
 | Valid range with none | 200, the header row only |
 | `from` or `to` missing | 400 `VALIDATION_ERROR`, field `from` "From is required." or field `to` "To is required." |
-| `from` or `to` not a `YYYY-MM-DD` date | 400 `VALIDATION_ERROR`, the field, "Enter a valid date." |
+| `from` or `to` not a `YYYY-MM-DD` date, or given twice | 400 `VALIDATION_ERROR`, the field, "Enter a valid date." |
 | `to` before `from` | 400, field `to`, "To must be on or after From." |
 | A range longer than 366 days, counted with both ends included as for a loan period | 400, field `to`, "The range can be at most 366 days." |
 | Borrower | 403 `FORBIDDEN` (BR-13), and **no row** in the body |
@@ -41,7 +41,8 @@ A failed call answers with the usual JSON error (NFR-06), not with CSV.
 - **Encoding:** UTF-8 with a byte order mark, so Excel shows Thai text correctly. **Line ends:** CRLF. Every row,
   including the last, ends with CRLF.
 - **Headers and name:** `Content-Type: text/csv; charset=utf-8` and
-  `Content-Disposition: attachment; filename="loans_<from>_<to>.csv"`.
+  `Content-Disposition: attachment; filename="loans_<from>_<to>.csv"`. `Cache-Control: no-store`, because the file
+  holds names, purposes and notes and no browser or proxy may keep a copy.
 - **Quoting (RFC 4180):** a field that contains a comma, a double quote, CR or LF is wrapped in double quotes, and
   each double quote inside is doubled. Other fields are written as they are.
 - **Formula guard:** a text field that starts with `=`, `+`, `-` or `@` (or a tab or CR) is written with a single
@@ -99,11 +100,11 @@ SR-03 measures a full year with 5,000 requests).
 
 | AC | Given / When / Then |
 |---|---|
-| **AC-106** | **Given** requests in several statuses with known values, **when** a Custodian downloads the report for a range that contains all of them, **then** 200, `Content-Type` starts with `text/csv`, the file begins with the byte order mark and the 21 header names in §2 in that order, and each request is one row whose values equal the stored ones. Rows are ordered by `startDate`, `createdAt`, `requestId`. A range with no request gives the header row only. |
+| **AC-106** | **Given** requests in several statuses with known values, **when** a Custodian downloads the report for a range that contains all of them, **then** 200, `Content-Type` starts with `text/csv`, `Cache-Control` is `no-store`, the file begins with the byte order mark and the 21 header names in §2 in that order, and each request is one row whose values equal the stored ones. Rows are ordered by `startDate`, `createdAt`, `requestId`. A range with no request gives the header row only. |
 | **AC-107** | **Range rule.** For a range 20–22 Nov, a request 18–20 Nov, 22–24 Nov and 21–21 Nov is included, and one 17–19 Nov and one 23–25 Nov is not. A loan that spans the whole range is included. On 15 Nov, for a range 14–16 Nov, a `CHECKED_OUT` loan due 12 Nov is included (it runs to today), and a `RETURNED` loan with the same dates is not. |
 | **AC-108** | **Quoting.** A purpose containing a comma, a double quote and a line break, and a Thai text, come out as one field, quoted with the quotes doubled. The file parses with a standard CSV reader back to the stored text, with the same number of columns on every row. |
 | **AC-109** | **Formula guard.** A purpose of `=1+1`, `+cmd`, `-2` and `@SUM(A1)` is written with a leading single quote. The text of an ordinary purpose is unchanged. |
-| **AC-110** | **When** `from` or `to` is missing or malformed, `to` is before `from`, or the range is 367 days, **then** 400 `VALIDATION_ERROR` naming the field with the message in §2, and a JSON body. A range of exactly 366 days is accepted. |
+| **AC-110** | **When** `from` or `to` is missing, malformed or given twice, `to` is before `from`, or the range is 367 days, **then** 400 `VALIDATION_ERROR` naming the field with the message in §2, and a JSON body. A range of exactly 366 days is accepted. |
 | **AC-111** | **When** a Borrower calls it, **then** 403 with no row. No token → 401. Neither response is CSV. |
 | **AC-112** | **UI:** a Custodian chooses two dates and downloads the file. The button is disabled meanwhile. A server error shows its message and keeps the dates. A Borrower has no **Reports** link and is not allowed on `/reports`. |
 | **AC-113** | **Journey (E2E):** a Custodian downloads the report for a range that holds a known request, and the saved file contains that request's asset tag and purpose. |
@@ -125,4 +126,4 @@ Tests: see [sts.md](sts.md) (TEST-126 to TEST-134).
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 0.1 | 2026-11-28 | Initial contract | Sprint 3 planning |
-| 0.2 | 2026-12-02 | §1: the range rule is confirmed, and an overdue loan still out runs to today. §2: messages for a missing or malformed date, and the 366 days are counted with both ends included. AC-107 and AC-110 follow. | The review note in §1 was settled. Without the BR-03 end, an overdue loan would leave the report while the item is still out. v0.1 named the fields but not the messages. |
+| 0.2 | 2026-12-02 | §1: the range rule is confirmed, and an overdue loan still out runs to today. §2: messages for a missing, malformed or repeated date, the 366 days are counted with both ends included, and the file is sent with `Cache-Control: no-store`. AC-106, AC-107 and AC-110 follow. | The review note in §1 was settled. Without the BR-03 end, an overdue loan would leave the report while the item is still out. v0.1 named the fields but not the messages. |
