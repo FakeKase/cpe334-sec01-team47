@@ -49,6 +49,7 @@ const loans = [
 	loan({
 		requestId: "r2",
 		borrower: { id: "u3", displayName: "Borrower Two" },
+		returnedTo: { id: "u4", displayName: "Custodian Two" },
 		returnCondition: "DAMAGED",
 		returnNote: "Cracked screen",
 	}),
@@ -90,13 +91,13 @@ describe("Item loan history (F-12, TEST-115, AC-96)", () => {
 
 		expect(damaged).toHaveTextContent("Borrower Two")
 		expect(damaged).toHaveTextContent("Handed over 10 Nov 2026, 10:30 by Custodian")
-		expect(damaged).toHaveTextContent("Returned 12 Nov 2026, 15:00")
+		expect(damaged).toHaveTextContent("Returned 12 Nov 2026, 15:00 by Custodian Two")
 		expect(within(damaged).getByText("Damaged")).toBeInTheDocument()
 		expect(damaged).toHaveTextContent("Cracked screen")
 		expect(within(damaged).queryByText("Overdue")).not.toBeInTheDocument()
 
 		expect(good).toHaveTextContent("1 Nov – 2 Nov 2026")
-		expect(good).toHaveTextContent("Returned 2 Nov 2026, 15:00")
+		expect(good).toHaveTextContent("Returned 2 Nov 2026, 15:00 by Custodian")
 		expect(within(good).getByText("Good")).toBeInTheDocument()
 		expect(within(good).queryByText("Checked out")).not.toBeInTheDocument()
 	})
