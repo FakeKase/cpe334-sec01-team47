@@ -80,6 +80,7 @@ for MODE in release job-fail demo detached; do
   [ "$result" -eq "$expected" ] || fail "$MODE: unexpected exit $result (wanted $expected)"
 
   grep -q "^docker build .*--tag ${PREFIX}:${SHA} " "$GCLOUD_LOG" || fail "$MODE: image not tagged with commit SHA"
+  grep -q "^docker build .*--build-arg GIT_COMMIT=${SHA} " "$GCLOUD_LOG" || fail "$MODE: image not told its commit (NFR-10)"
   grep -q "^run jobs update sa8227601-migrate --image ${STUB_DIGEST} " "$GCLOUD_LOG" || fail "$MODE: job not pinned to digest"
   grep -q 'bunx prisma migrate deploy && bun run prisma:seed' "$GCLOUD_LOG" || fail "$MODE: wrong migration command"
   if grep -Eq -- '--set-(secrets|env-vars)' "$GCLOUD_LOG"; then fail "$MODE: replaces provisioned env vars/secrets"; fi
