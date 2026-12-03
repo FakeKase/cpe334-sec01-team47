@@ -49,7 +49,7 @@ Contract: [F-12](F-12-item-history.md). Files: `server/test/api/history.test.ts`
 | TEST-112 | AC-93 | API | A `DAMAGED` return with a note, a `GOOD` return, a `CHECKED_OUT` loan due 10 Nov (today 15 Nov) | Read the history | Each entry has `borrower`, `checkedOutBy`, `checkedOutAt`, `returnedTo`, `returnedAt`, `returnCondition`, `returnNote` as stored. `overdue` is true only for the last. |
 | TEST-113 | AC-94 | API | An item with no loan. A `RETIRED` item with one loan | Read both. Then an unknown uuid and `abc` | `[]` with 200. The loan with 200. 404 and 404. |
 | TEST-114 | AC-95 | API | Item with a loan | Borrower reads it, and with a malformed id. No token | 403 with no loan data. 403. 401. |
-| TEST-115 | AC-96 | Component | MSW: history with loans, an empty one, an error. A Custodian, then a Borrower | Open `/items/:id` | The section, rows and badges; an overdue loan shows **Checked out** and **Overdue**. "This item has never been lent." Retry on error with the item still shown. The Borrower sees no section and no history request is made. |
+| TEST-115 | AC-96 | Component | MSW: history with loans, an empty one, an error. A Custodian, then a Borrower | Open `/items/:id` | The section, rows and badges. A returned row names who received it. An overdue loan shows **Checked out** and **Overdue**. "This item has never been lent." Retry on error with the item still shown. The Borrower sees no section and no history request is made. |
 | TEST-116 | AC-97 | E2E | Seeded app. A request for CPE-0301 starting today, approved through the API | Custodian: check out, return as **Damaged** with a note, open the item | The loan is first in "Loan history" with **Damaged** and the note. |
 
 ## F-13 Custodian dashboard

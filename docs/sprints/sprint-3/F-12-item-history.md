@@ -75,7 +75,7 @@ Read-only, **no schema change**. The existing index `[itemId, status]` on `Borro
 
 - On `/items/:id`, for a Custodian only, a section titled "Loan history" below "Booked periods".
 - One row per loan: borrower, period ("10 Nov – 12 Nov 2026"), "Handed over 10 Nov 2026, 10:30 by Custodian", and
-  either "Returned 12 Nov 2026, 15:00" with a **Good** or **Damaged** badge and the note, or the badge **Checked out**,
+  either "Returned 12 Nov 2026, 15:00 by Custodian" with a **Good** or **Damaged** badge and the note, or the badge **Checked out**,
   with **Overdue** next to it when the due date has passed. As in F-08, Overdue is added to the status, never shown
   instead of it.
 - Loading "Loading history…". Empty: "This item has never been lent." Error: the generic alert with **Retry**, and the
@@ -111,4 +111,4 @@ Tests: see [sts.md](sts.md) (TEST-111 to TEST-116).
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 0.1 | 2026-11-28 | Initial contract | Sprint 3 planning |
-| 0.2 | 2026-12-01 | §2: the tie-break on `id` is ascending. §1 and §6: an overdue loan shows **Checked out** and **Overdue**, not Overdue alone. | The order was ambiguous. §6 contradicted the F-08 rule that Overdue is shown next to the status. |
+| 0.2 | 2026-12-01 | §2: the tie-break on `id` is ascending. §1 and §6: an overdue loan shows **Checked out** and **Overdue**, not Overdue alone. §6: the example return line names who received the item. | The order was ambiguous. §6 contradicted the F-08 rule that Overdue is shown next to the status, and left out the receiver that §1 requires (PR #76 review). |
