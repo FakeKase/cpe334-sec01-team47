@@ -109,6 +109,8 @@ describe("GET /api/reports/requests.csv: the file (TEST-127, AC-106)", () => {
 		expect(res.status).toBe(200)
 		expect(res.headers.get("content-type")).toMatch(/^text\/csv/)
 		expect(res.headers.get("content-disposition")).toBe('attachment; filename="loans_2026-11-01_2026-11-30.csv"')
+		// The file holds names, purposes and notes; no browser or proxy may keep it (review of #79).
+		expect(res.headers.get("cache-control")).toBe("no-store")
 		expect(Array.from(bytes.subarray(0, 3))).toEqual([0xef, 0xbb, 0xbf])
 
 		const stored = await prisma.borrowRequest.findMany({
@@ -271,6 +273,8 @@ describe("validation (TEST-131, AC-110)", () => {
 		["from missing", "?to=2026-11-20", "from", "From is required."],
 		["to missing", "?from=2026-11-20", "to", "To is required."],
 		["from malformed", "?from=abc&to=2026-11-20", "from", "Enter a valid date."],
+		["from repeated", "?from=2026-11-01&from=2026-11-02&to=2026-11-20", "from", "Enter a valid date."],
+		["to repeated", "?from=2026-11-01&to=2026-11-20&to=2026-11-21", "to", "Enter a valid date."],
 		["to before from", "?from=2026-11-20&to=2026-11-19", "to", "To must be on or after From."],
 		["a 367-day range", "?from=2026-11-15&to=2027-11-16", "to", "The range can be at most 366 days."],
 	])("%s → 400 naming the field, with a JSON body", async (_, query, field, message) => {

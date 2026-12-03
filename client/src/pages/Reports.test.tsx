@@ -10,7 +10,7 @@ const CSV = "﻿requestId,assetTag\r\nr1,CPE-0001\r\n"
 
 /** Every report call's query string, so the test can check what was sent. */
 let calls: URLSearchParams[] = []
-let downloads: { download: string; href: string }[] = []
+let downloads: { download: string; href: string; attached: boolean }[] = []
 let blobs: Blob[] = []
 
 function signIn(user: typeof borrower | typeof custodian, respond: () => Response | Promise<Response>) {
@@ -45,7 +45,7 @@ beforeEach(() => {
 	})
 	URL.revokeObjectURL = vi.fn()
 	vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-		downloads.push({ download: this.download, href: this.href })
+		downloads.push({ download: this.download, href: this.href, attached: this.isConnected })
 	})
 })
 afterEach(() => vi.restoreAllMocks())
@@ -58,15 +58,23 @@ describe("Reports (F-14, TEST-133, AC-112)", () => {
 		expect(screen.getAllByRole("link", { name: "Reports" }).length).toBeGreaterThan(0)
 
 		choose("2026-11-01", "2026-11-30")
+		const timers = vi.spyOn(globalThis, "setTimeout")
 		await userEvent.click(screen.getByRole("button", { name: "Download CSV" }))
 
 		expect(await screen.findByRole("button", { name: "Preparing…" })).toBeDisabled()
 		expect(await screen.findByText("Report downloaded")).toBeInTheDocument()
 		expect(calls).toHaveLength(1)
 		expect(Object.fromEntries(calls[0])).toEqual({ from: "2026-11-01", to: "2026-11-30" })
-		expect(downloads).toEqual([{ download: "loans_2026-11-01_2026-11-30.csv", href: "blob:report" }])
+		// Attached while clicked: Firefox ignores a click on a detached anchor (review of #79).
+		expect(downloads).toEqual([{ download: "loans_2026-11-01_2026-11-30.csv", href: "blob:report", attached: true }])
+		expect(document.querySelector("a[download]")).toBeNull()
 		// Compared as plain arrays: jsdom's Uint8Array is not the same class as Node's.
 		expect(Array.from(new Uint8Array(await blobs[0].arrayBuffer()))).toEqual(Array.from(new TextEncoder().encode(CSV)))
+		// Revoked later, not right after click(): the browser may read the URL after click() returns.
+		expect(URL.revokeObjectURL).not.toHaveBeenCalled()
+		const revoke = timers.mock.calls.find(([, ms]) => ms === 60_000)
+		expect(revoke).toBeDefined()
+		;(revoke![0] as () => void)()
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:report")
 		expect(screen.getByRole("button", { name: "Download CSV" })).toBeEnabled()
 	})

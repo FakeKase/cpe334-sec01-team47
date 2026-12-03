@@ -9,12 +9,17 @@ const TAG = "CPE-0101" // no other spec uses it
 
 type Request = { id: string; purpose: string; status: string }
 
-test.beforeEach(async ({ request }) => {
-	// An earlier, interrupted run may have left its request open: cancel it so this run makes a new one.
-	const borrower = await apiAs(request, "BORROWER")
+/** Cancels this spec's open request, so it holds neither the item nor a place in the pending counts. */
+async function cancelOpen(borrower: Awaited<ReturnType<typeof apiAs>>) {
 	for (const r of await borrower.get<Request[]>("/requests"))
 		if (r.purpose === PURPOSE && (r.status === "PENDING" || r.status === "APPROVED"))
 			await borrower.post(`/requests/${r.id}/cancel`)
+}
+
+test.beforeEach(async ({ request }) => {
+	// An earlier, interrupted run may have left its request open: cancel it so this run makes a new one.
+	const borrower = await apiAs(request, "BORROWER")
+	await cancelOpen(borrower)
 
 	const item = (await borrower.get<{ id: string; assetTag: string }[]>("/items")).find((i) => i.assetTag === TAG)!
 	const created = await borrower.post("/requests", {
@@ -25,6 +30,8 @@ test.beforeEach(async ({ request }) => {
 	})
 	expect(created.status()).toBe(201)
 })
+
+test.afterEach(async ({ request }) => cancelOpen(await apiAs(request, "BORROWER")))
 
 test("TEST-134 (AC-113): a Custodian downloads the report and the file holds the request", async ({ page }) => {
 	await logIn(page, "CUSTODIAN")
