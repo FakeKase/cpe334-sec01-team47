@@ -11,6 +11,7 @@ const ITEM = {
 	location: "Equipment-room-cabinet-C-shelf-3-left-of-the-spectrum-analyser-and-the-power-supplies",
 	description: "Long description. https://example.test/manuals/keysight/infiniivision/dsox1204g/users-guide-2026.pdf",
 }
+// Borrower Two throughout: the other specs leave Borrower One near the limit of 3 active requests (BR-05).
 const PURPOSE = "SR-03 screens"
 const LONG_PURPOSE = `${PURPOSE}: https://example.test/courses/cpe334/lab-reports/a-very-long-link-without-any-spaces-in-it`
 const JOURNEY = "E2E TEST-138"
@@ -29,7 +30,7 @@ const items = async (api: Awaited<ReturnType<typeof apiAs>>) => api.get<Item[]>(
 /** Closes whatever this spec left open, by an earlier run or this one. */
 async function cleanUp(request: APIRequestContext) {
 	const custodian = await apiAs(request, "CUSTODIAN")
-	const borrower = await apiAs(request, "BORROWER")
+	const borrower = await apiAs(request, "BORROWER2")
 	for (const r of await custodian.get<Request[]>("/requests")) {
 		if (!r.purpose.startsWith(PURPOSE) && !r.purpose.startsWith(JOURNEY)) continue
 		if (r.status === "CHECKED_OUT") await custodian.post(`/requests/${r.id}/return`, { condition: "GOOD" })
@@ -41,7 +42,7 @@ async function cleanUp(request: APIRequestContext) {
 async function fixture(request: APIRequestContext) {
 	await cleanUp(request)
 	const custodian = await apiAs(request, "CUSTODIAN")
-	const borrower = await apiAs(request, "BORROWER")
+	const borrower = await apiAs(request, "BORROWER2")
 	let item = (await items(custodian)).find((i) => i.assetTag === ITEM.assetTag)
 	if (!item) {
 		const [category] = await custodian.get<{ id: string }[]>("/categories")
@@ -73,7 +74,7 @@ async function fixture(request: APIRequestContext) {
 	await ask(10, 11)
 }
 
-type Who = "ANONYMOUS" | "BORROWER" | "CUSTODIAN"
+type Who = "ANONYMOUS" | "BORROWER2" | "CUSTODIAN"
 type Screen = { name: string; who: Who; path: (itemId: string) => string; ready: (page: Page) => Locator }
 
 const text = (value: string) => (page: Page) => page.getByText(value).first()
@@ -81,9 +82,14 @@ const heading = (name: string) => (page: Page) => page.getByRole("heading", { na
 
 const SCREENS: Screen[] = [
 	{ name: "/login", who: "ANONYMOUS", path: () => "/login", ready: heading("Log in") },
-	{ name: "/items (Borrower)", who: "BORROWER", path: () => "/items", ready: text(ITEM.name) },
-	{ name: "/items/:id (Borrower)", who: "BORROWER", path: (id) => `/items/${id}`, ready: heading("Request this item") },
-	{ name: "/my-requests", who: "BORROWER", path: () => "/my-requests", ready: text(ITEM.name) },
+	{ name: "/items (Borrower)", who: "BORROWER2", path: () => "/items", ready: text(ITEM.name) },
+	{
+		name: "/items/:id (Borrower)",
+		who: "BORROWER2",
+		path: (id) => `/items/${id}`,
+		ready: heading("Request this item"),
+	},
+	{ name: "/my-requests", who: "BORROWER2", path: () => "/my-requests", ready: text(ITEM.name) },
 	{ name: "/requests (Pending)", who: "CUSTODIAN", path: () => "/requests", ready: text(LONG_PURPOSE) },
 	{ name: "/requests (Approved)", who: "CUSTODIAN", path: () => "/requests?tab=approved", ready: text(ITEM.name) },
 	{
@@ -242,12 +248,12 @@ test.describe("keyboard only (TEST-138, AC-117)", () => {
 	test.afterEach(async ({ request }) => cleanUp(request))
 
 	test("TEST-138 (1): log in", async ({ page }) => {
-		await keyboardLogIn(page, users.BORROWER.email, users.BORROWER.password)
+		await keyboardLogIn(page, users.BORROWER2.email, users.BORROWER2.password)
 		await expect(page).toHaveURL(/\/items$/)
 	})
 
 	test("TEST-138 (2): a Borrower opens an item, fills the request form and submits it", async ({ page }) => {
-		await keyboardLogIn(page, users.BORROWER.email, users.BORROWER.password)
+		await keyboardLogIn(page, users.BORROWER2.email, users.BORROWER2.password)
 		await tabTo(page, page.getByRole("link", { name: `View ${JOURNEY_ITEM}` }))
 		await page.keyboard.press("Enter")
 		await typeDate(page, page.getByLabel("Start date"), dayFromToday(25))
@@ -263,7 +269,7 @@ test.describe("keyboard only (TEST-138, AC-117)", () => {
 		page,
 		request,
 	}) => {
-		const borrower = await apiAs(request, "BORROWER")
+		const borrower = await apiAs(request, "BORROWER2")
 		const item = (await items(borrower)).find((i) => i.assetTag === JOURNEY_TAG)!
 		const purpose = `${JOURNEY} decision`
 		const created = await borrower.post("/requests", {
