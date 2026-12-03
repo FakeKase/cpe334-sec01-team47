@@ -38,10 +38,10 @@ const iso = (d: Date | null) => d?.toISOString() ?? null
 export function reportService({ prisma, clock, timeZone }: { prisma: PrismaClient; clock: Clock; timeZone: string }) {
 	return {
 		/** FR-21: every request whose loan period overlaps [from, to], as the CSV file of F-14 §2. Read-only. */
-		async requestsCsv(from?: string, to?: string) {
+		async requestsCsv(from: unknown, to: unknown) {
 			const errors = reportRangeErrors(from, to)
 			if (errors.length) throw new AppError("VALIDATION_ERROR", 400, "The request is invalid.", errors)
-			const [start, end] = [from!, to!]
+			const [start, end] = [from as string, to as string]
 			const t = today(clock, timeZone)
 
 			// The where clause only narrows the rows: a CHECKED_OUT loan past its due date runs to today (BR-03), so
@@ -59,16 +59,19 @@ export function reportService({ prisma, clock, timeZone }: { prisma: PrismaClien
 			})
 
 			const rows = found
-				.filter((r) => periodsOverlap(start, end, ymd(r.startDate), effectiveEnd(r.status, ymd(r.dueDate), t)))
-				.map((r) => [
+				.map((r) => ({ r, startDate: ymd(r.startDate), dueDate: ymd(r.dueDate) }))
+				.filter(({ r, startDate, dueDate }) =>
+					periodsOverlap(start, end, startDate, effectiveEnd(r.status, dueDate, t))
+				)
+				.map(({ r, startDate, dueDate }) => [
 					r.id,
 					r.item.assetTag,
 					r.item.name,
 					r.item.category.name,
 					r.borrower.displayName,
 					r.status,
-					ymd(r.startDate),
-					ymd(r.dueDate),
+					startDate,
+					dueDate,
 					r.purpose,
 					iso(r.createdAt),
 					r.decidedBy?.displayName ?? null,
@@ -81,7 +84,7 @@ export function reportService({ prisma, clock, timeZone }: { prisma: PrismaClien
 					iso(r.returnedAt),
 					r.returnCondition,
 					r.returnNote,
-					String(isOverdue(r.status, ymd(r.dueDate), t)),
+					String(isOverdue(r.status, dueDate, t)),
 				])
 			return { filename: `loans_${start}_${end}.csv`, csv: toCsv([HEADER, ...rows]) }
 		},
