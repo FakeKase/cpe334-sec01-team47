@@ -132,6 +132,42 @@ export function catalogService({ prisma, clock, timeZone }: { prisma: PrismaClie
 				})),
 			}
 		},
+
+		/** F-12: the item's loans (handed over at least once), newest checkout first. A retired item keeps its history. */
+		async getHistory(id: string) {
+			const item = isUuid(id) ? await prisma.item.findUnique({ where: { id }, select: { id: true } }) : null
+			if (!item) throw notFound()
+
+			const person = { select: { id: true, displayName: true } }
+			const loans = await prisma.borrowRequest.findMany({
+				where: { itemId: id, status: { in: ["CHECKED_OUT", "RETURNED"] } },
+				orderBy: [{ checkedOutAt: "desc" }, { id: "asc" }],
+				select: {
+					id: true,
+					status: true,
+					borrower: person,
+					startDate: true,
+					dueDate: true,
+					purpose: true,
+					checkedOutBy: person,
+					checkedOutAt: true,
+					returnedTo: person,
+					returnedAt: true,
+					returnCondition: true,
+					returnNote: true,
+				},
+			})
+			const t = today(clock, timeZone)
+			return loans.map(({ id: requestId, status, borrower, startDate, dueDate, ...rest }) => ({
+				requestId,
+				status,
+				overdue: isOverdue(status, ymd(dueDate), t),
+				borrower,
+				startDate: ymd(startDate),
+				dueDate: ymd(dueDate),
+				...rest,
+			}))
+		},
 	}
 }
 

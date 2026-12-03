@@ -12,6 +12,7 @@ import { ManageCategories } from "./pages/ManageCategories"
 import { ManageItems } from "./pages/ManageItems"
 import { MyRequests } from "./pages/MyRequests"
 import { Overdue } from "./pages/Overdue"
+import { Reports } from "./pages/Reports"
 import { Requests } from "./pages/Requests"
 import { NotFound } from "./pages/SystemPages"
 
@@ -51,6 +52,7 @@ export function App() {
 						<Route path="/manage/items" element={<ManageItems />} />
 						<Route path="/manage/items/new" element={<NewItem />} />
 						<Route path="/manage/items/:id" element={<EditItem />} />
+						<Route path="/reports" element={<Reports />} />
 					</Route>
 					<Route path="*" element={<NotFound />} />
 				</Route>

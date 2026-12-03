@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router"
 import type { ItemDetail as Item } from "../api/catalog"
 import { useApi } from "../api/useApi"
 import { useAuth } from "../auth/AuthContext"
+import { LoanHistory } from "../components/LoanHistory"
 import { buttonClass, ErrorState, LoadingState } from "../components/states"
 import { StatusBadge } from "../components/StatusBadge"
 import { RequestForm } from "./RequestForm"
@@ -67,6 +68,8 @@ export function ItemDetail() {
 					</ul>
 				)}
 			</section>
+
+			{user?.role === "CUSTODIAN" && <LoanHistory itemId={item.id} />}
 
 			{user?.role === "BORROWER" && (
 				<section className="mt-6">
