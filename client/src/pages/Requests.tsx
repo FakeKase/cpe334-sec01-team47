@@ -206,38 +206,20 @@ function RejectDialog({ onCancel, onConfirm }: { onCancel: () => void; onConfirm
 	)
 }
 
-/** F-05: the Custodian's pending queue (oldest first, ordered by the server) and every request under All.
- * F-07 adds the Approved tab (hand over) and the Checked out tab (take back). */
-export function Requests() {
-	// F-13: `?tab=` opens that tab (a deep link from the dashboard); anything else opens Pending.
-	const [params, setParams] = useSearchParams()
-	const tab = tabs.find((t) => t.id === params.get("tab"))?.id ?? "pending"
+/** One tab's list and its dialogs. `Requests` keys it by tab, so each tab starts with fresh state however it was
+ * reached (a click, a link or Back), and a call that finishes after the tab changed only touches the tab it began on. */
+function TabPanel({ tab, showToast }: { tab: Tab; showToast: (message: string) => void }) {
 	const { state, retry } = useApi<BorrowRequest[]>(tabs.find((t) => t.id === tab)!.path)
 	// F-08: an item on an overdue loan cannot be handed over again until it comes back.
 	const overdue = useApi<BorrowRequest[]>(tab === "approved" ? "/requests?overdue=true" : null).state
 	const outItems = new Set(overdue.status === "ok" ? overdue.data.filter((r) => r.overdue).map((r) => r.item.id) : [])
 	const [decided, setDecided] = useState<ReadonlySet<string>>(new Set())
-	// A row that was handled on one tab can still be listed by the server on another, so start each tab clean, however
-	// the tab changed (a click, a link or Back).
-	const [shownTab, setShownTab] = useState(tab)
-	if (shownTab !== tab) {
-		setShownTab(tab)
-		setDecided(new Set())
-	}
 	const [rows, setRows] = useState<Record<string, RowState>>({})
 	const [rejecting, setRejecting] = useState<BorrowRequest | null>(null)
 	const [returning, setReturning] = useState<BorrowRequest | null>(null)
 	const [returnBusy, setReturnBusy] = useState(false)
 	const [returnError, setReturnError] = useState<string>()
-	const [toast, setToast] = useState<{ message: string; at: number } | null>(null)
 
-	useEffect(() => {
-		if (!toast) return
-		const timer = setTimeout(() => setToast(null), 4000)
-		return () => clearTimeout(timer)
-	}, [toast])
-
-	const showToast = (message: string) => setToast({ message, at: Date.now() })
 	const markDone = (id: string) => setDecided((d) => new Set(d).add(id))
 
 	async function decide(r: BorrowRequest, action: Action, reason?: string) {
@@ -292,33 +274,12 @@ export function Requests() {
 		}
 	}
 
-	function openTab(next: Tab) {
-		setParams({ tab: next }, { replace: true })
-	}
-
 	const queue = state.status === "ok" ? state.data.filter((r) => tab === "all" || !decided.has(r.id)) : []
 	const current = tabs.find((t) => t.id === tab)!
 	const empty = emptyStates[tab]
 
 	return (
-		<div>
-			<h1 className="text-[22px] leading-[30px] font-semibold md:text-[28px] md:leading-9">Requests</h1>
-			<p className="mt-1 text-secondary">Review borrow requests. Oldest requests are shown first.</p>
-
-			<div role="tablist" aria-label="Requests" className="mt-4 flex overflow-x-auto border-b border-line md:mt-6">
-				{tabs.map((t) => (
-					<button
-						key={t.id}
-						type="button"
-						role="tab"
-						aria-selected={tab === t.id}
-						onClick={() => openTab(t.id)}
-						className={`-mb-px h-11 shrink-0 border-b-2 px-4 font-medium ${tab === t.id ? "border-primary text-fg" : "border-transparent text-secondary"}`}>
-						{t.label}
-					</button>
-				))}
-			</div>
-
+		<>
 			<div role="tabpanel" aria-label={current.label} className="mt-4 md:mt-6">
 				{state.status === "loading" && (
 					<div className={card}>
@@ -381,7 +342,45 @@ export function Requests() {
 					onConfirm={(condition, note) => void giveBack(returning, condition, note)}
 				/>
 			)}
+		</>
+	)
+}
 
+/** F-05: the Custodian's pending queue (oldest first, ordered by the server) and every request under All.
+ * F-07 adds the Approved tab (hand over) and the Checked out tab (take back). */
+export function Requests() {
+	// F-13: `?tab=` opens that tab (a deep link from the dashboard); anything else opens Pending.
+	const [params, setParams] = useSearchParams()
+	const tab = tabs.find((t) => t.id === params.get("tab"))?.id ?? "pending"
+	// Out here so a toast from a call that finishes after the tab changed still shows.
+	const [toast, setToast] = useState<{ message: string; at: number } | null>(null)
+
+	useEffect(() => {
+		if (!toast) return
+		const timer = setTimeout(() => setToast(null), 4000)
+		return () => clearTimeout(timer)
+	}, [toast])
+
+	return (
+		<div>
+			<h1 className="text-[22px] leading-[30px] font-semibold md:text-[28px] md:leading-9">Requests</h1>
+			<p className="mt-1 text-secondary">Review borrow requests. Oldest requests are shown first.</p>
+
+			<div role="tablist" aria-label="Requests" className="mt-4 flex overflow-x-auto border-b border-line md:mt-6">
+				{tabs.map((t) => (
+					<button
+						key={t.id}
+						type="button"
+						role="tab"
+						aria-selected={tab === t.id}
+						onClick={() => setParams({ tab: t.id }, { replace: true })}
+						className={`-mb-px h-11 shrink-0 border-b-2 px-4 font-medium ${tab === t.id ? "border-primary text-fg" : "border-transparent text-secondary"}`}>
+						{t.label}
+					</button>
+				))}
+			</div>
+
+			<TabPanel key={tab} tab={tab} showToast={(message) => setToast({ message, at: Date.now() })} />
 			<Toast message={toast?.message} />
 		</div>
 	)
