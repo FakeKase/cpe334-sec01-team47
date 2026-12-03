@@ -20,7 +20,7 @@ export function ItemDetail() {
 
 	return (
 		<div>
-			<Link to="/items" className="text-sm text-muted underline underline-offset-4">
+			<Link to="/items" className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4">
 				← Back to catalog
 			</Link>
 			<div className="mt-3 flex flex-wrap items-center gap-3">
