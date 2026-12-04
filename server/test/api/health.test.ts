@@ -1,10 +1,12 @@
 import { treaty } from "@elysiajs/eden"
 import request from "supertest"
-import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 
 import { type App, createApp } from "../../src/app"
 import { prisma } from "../helpers/db"
 
+// Unset, whatever the shell that runs the tests holds.
+delete process.env.GIT_COMMIT
 const app = createApp({ prisma })
 let url: string
 
@@ -20,7 +22,18 @@ describe("health", () => {
 	it("GET /api/health is ok", async () => {
 		const res = await request(url).get("/api/health")
 		expect(res.status).toBe(200)
-		expect(res.body).toEqual({ status: "ok" })
+		expect(res.body).toEqual({ status: "ok", commit: "unknown" })
+	})
+	it.each([
+		["0123456789abcdef0123456789abcdef01234567", "0123456789abcdef0123456789abcdef01234567"],
+		["", "unknown"],
+	])("TEST-141 (AC-120): GIT_COMMIT=%j is reported as %s", async (value, commit) => {
+		vi.stubEnv("GIT_COMMIT", value)
+		const built = createApp({ prisma }).listen(0)
+		const res = await request(built.server!.url.origin).get("/api/health")
+		await built.stop()
+		vi.unstubAllEnvs()
+		expect(res.body).toEqual({ status: "ok", commit })
 	})
 	it("GET /api/ready queries the database", async () => {
 		const res = await request(url).get("/api/ready")

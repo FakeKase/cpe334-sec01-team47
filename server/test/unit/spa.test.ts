@@ -79,7 +79,7 @@ describe("spaRoutes", () => {
 	})
 
 	it("keeps the API routes and the JSON 404 under /api, also when the slash is encoded", async () => {
-		expect(await (await get("/api/health")).json()).toEqual({ status: "ok" })
+		expect(await (await get("/api/health")).json()).toMatchObject({ status: "ok" })
 		for (const path of ["/api/nope", "/api%2Fnope", "/api"]) {
 			const res = await get(path)
 			expect(res.status).toBe(404)

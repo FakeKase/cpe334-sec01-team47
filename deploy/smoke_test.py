@@ -8,7 +8,7 @@ WHAT THIS SCRIPT DOES
     tolerate Cloud Run cold starts.
 
     Checks (in order)
-      1. GET /api/health      -> {"status": "ok"}
+      1. GET /api/health      -> {"status": "ok"}, and its "commit" equals EXPECTED_COMMIT when that is set
       2. GET /api/ready       -> {"db": "connected"}   (proves the DB works)
       3. GET /                -> HTML page (the built React app is served)
       4. GET /api/categories  -> non-empty list (migration + seed worked)
@@ -51,8 +51,24 @@ def request(base, path, data=None, token=None):
         return response.read()
 
 
+def check_commit(health):
+    """NFR-10: the running release must be the one that was just deployed."""
+    expected = os.getenv('EXPECTED_COMMIT')
+    if not expected:
+        return
+    running = health.get('commit')
+    # Images built before the field existed can still be rolled back to.
+    if running is None and os.getenv('ROLLBACK') == 'true':
+        print('SKIP commit: this older image does not report it')
+        return
+    if running != expected:
+        raise RuntimeError('Smoke check failed: running commit %s is not %s' % (running, expected))
+    print('PASS commit ' + running)
+
+
 def check(base):
     # --- Public checks (CHANGE ME: paths + predicates for your own API) -------
+    bodies = {}
     for path, predicate in (
         ('/api/health', lambda b: json.loads(b).get('status') == 'ok'),
         ('/api/ready', lambda b: json.loads(b).get('db') == 'connected'),
@@ -62,7 +78,8 @@ def check(base):
         # Retry: a cold Cloud Run instance may need a few seconds to start.
         for attempt in range(5):
             try:
-                if not predicate(request(base, path)):
+                bodies[path] = request(base, path)
+                if not predicate(bodies[path]):
                     raise ValueError('Unexpected response')
                 break
             except (urllib.error.URLError, TimeoutError, ValueError):
@@ -70,6 +87,8 @@ def check(base):
                     raise RuntimeError('Smoke check failed: ' + path) from None
                 time.sleep(3)
         print('PASS ' + path)
+
+    check_commit(json.loads(bodies['/api/health']))
 
     # --- Optional login check (only when both credentials are provided) -------
     email, password = os.getenv('SMOKE_EMAIL'), os.getenv('SMOKE_PASSWORD')
