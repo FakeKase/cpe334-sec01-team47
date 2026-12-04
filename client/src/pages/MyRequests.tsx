@@ -3,8 +3,9 @@ import { Link, useLocation, useNavigate } from "react-router"
 
 import { api, type ApiError } from "../api/client"
 import type { BorrowRequest } from "../api/requests"
-import { useApi } from "../api/useApi"
+import { usePagedApi } from "../api/useApi"
 import { CancelDialog } from "../components/CancelDialog"
+import { LoadMore } from "../components/LoadMore"
 import { card, RequestRow } from "../components/RequestRow"
 import { Alert, buttonClass, EmptyState, ErrorState, LoadingState } from "../components/states"
 import { Toast } from "../components/Toast"
@@ -13,7 +14,7 @@ const cancellable = (r: BorrowRequest) => r.status === "PENDING" || r.status ===
 
 /** F-04: the Borrower's own requests, newest first (the server applies the scope and the order). F-06 adds Cancel. */
 export function MyRequests() {
-	const { state, retry } = useApi<BorrowRequest[]>("/requests")
+	const { state, retry, more } = usePagedApi<BorrowRequest>("/requests")
 	const [cancelling, setCancelling] = useState<BorrowRequest | null>(null)
 	const [busy, setBusy] = useState(false)
 	const [dialogError, setDialogError] = useState<string>()
@@ -115,6 +116,7 @@ export function MyRequests() {
 							})}
 						</ul>
 					))}
+				{state.status === "ok" && <LoadMore more={more} />}
 			</div>
 
 			{cancelling && (
