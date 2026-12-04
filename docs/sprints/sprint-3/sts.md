@@ -1,6 +1,6 @@
 # Sprint 3 — Software Test Specification (STS)
 
-**Document version:** 0.6 (draft, 2026-12-03). 0.2 changes TEST-105 to follow F-11 v0.2 (AC-87). 0.3 adds the clear-one-date step to TEST-109 (F-11 v0.3, AC-91). 0.4 follows F-14 v0.2: TEST-127 checks `Cache-Control`, TEST-128 adds the overdue loan, TEST-131 the messages and a repeated key. 0.5 follows F-12 v0.2: TEST-111 checks the `id` tie-break, TEST-115 the receiver of a returned loan and the two badges of an overdue loan, and TEST-116 uses CPE-0301, because a damaged CPE-0202 would break TEST-41. 0.6 follows F-13 v0.3: adds TEST-152 (AC-130).
+**Document version:** 0.7 (draft, 2026-12-04). 0.2 changes TEST-105 to follow F-11 v0.2 (AC-87). 0.3 adds the clear-one-date step to TEST-109 (F-11 v0.3, AC-91). 0.4 follows F-14 v0.2: TEST-127 checks `Cache-Control`, TEST-128 adds the overdue loan, TEST-131 the messages and a repeated key. 0.5 follows F-12 v0.2: TEST-111 checks the `id` tie-break, TEST-115 the receiver of a returned loan and the two badges of an overdue loan, and TEST-116 uses CPE-0301, because a damaged CPE-0202 would break TEST-41. 0.6 follows F-13 v0.3: adds TEST-152 (AC-130). 0.7 adds TEST-153 to TEST-155 for the paged request list (F-04 v0.3, AC-131 to AC-133).
 Covers the Sprint 3 acceptance criteria written so far. It grows as the other Sprint 3 contracts are added.
 Levels, tools and common preconditions (test database, fixed clock **today = 2026-11-15**, `loginAs`) are the
 same as in the [Sprint 1 STS §1](../sprint-1/sts.md#1-test-levels-tools-and-environment).
@@ -91,7 +91,8 @@ Contract: [F-14](F-14-loan-report.md). Files: `server/test/unit/csv.test.ts`, `s
 
 Contract: [SR-03](SR-03-product-hardening.md). Files: `server/scripts/perf-seed.ts`, `server/scripts/perf.ts`,
 `e2e/hardening.spec.ts`, `server/test/api/doubleBooking.test.ts` (optional), `server/test/api/throttle.test.ts` and
-`server/test/api/health.test.ts` (proposed).
+`server/test/api/health.test.ts` (proposed), `server/test/api/requestsPaging.test.ts` and
+`client/src/pages/LoadMore.test.tsx` (TEST-153 to TEST-155, the paged list of [F-04 v0.3](../sprint-1/F-04-my-requests.md)).
 
 | Test | AC | Level | Precondition / input | Action | Expected result |
 |---|---|---|---|---|---|
@@ -102,3 +103,6 @@ Contract: [SR-03](SR-03-product-hardening.md). Files: `server/scripts/perf-seed.
 | TEST-139 | AC-118 | API (optional) | The migration applied | Insert two overlapping `APPROVED` rows with SQL. Two concurrent approvals through the API. Touching, `PENDING` and other-item rows | The database refuses the second row (`23P01`). One 200 and one 409. The others are accepted. |
 | TEST-140 | AC-119 | API (proposed) | Borrower 1 | 5 wrong passwords, then the right one. A different email. Advance the clock 15 minutes. 4 wrong then the right one | 429 `TOO_MANY_ATTEMPTS` with no session. The other email logs in. The right password works after the window. 4 wrong then right logs in. |
 | TEST-141 | AC-120 | API (proposed) | App started with `GIT_COMMIT` set, then unset | `GET /api/health` | `commit` equals the value, then `"unknown"`. |
+| TEST-153 | AC-131 | API | 150 requests (some other Borrower's), distinct `createdAt` and two with equal `createdAt` | Custodian `GET /api/requests`, then again with `before` from the header. Then `?limit=40` until the header is gone. A Borrower does the same for their own | 100, then 50 with no header. 40, 40, 40, 30. Every request once, newest first, ties by `id`. The Borrower sees only their own. |
+| TEST-154 | AC-132 | API | 110 `PENDING` requests and 110 overdue loans | `?status=PENDING`, `?overdue=true`. `limit=0`, `501`, `abc`, `before=garbage`, `status=PENDING&limit=10`, `overdue=true&before=<cursor>` | The first two return all 110 and no header. The others are 400 `VALIDATION_ERROR` with `limit` or `before`. |
+| TEST-155 | AC-133 | Component | MSW returns a first page with `X-Next-Cursor`, then a last page. A second case fails the second request | My requests and the Custodian's All tab: click **Load more** | The second page is appended below the first, and the button is gone. On failure the rows stay and the error and retry show. No cursor, no button. |
