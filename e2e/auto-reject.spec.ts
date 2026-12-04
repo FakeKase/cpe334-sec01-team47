@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { apiAs, dayFromToday, logIn, users } from "./helpers"
+import { apiAs, dayFromToday, logIn } from "./helpers"
 
 // CR-01 (F-05 v0.3), TEST-148, AC-127. A random start day far ahead keeps reruns apart: the approved booking is cancelled
 // again at the end, but a rejected request stays in the history.
@@ -18,13 +18,7 @@ test("TEST-148 (AC-127): approving one request rejects the overlapping one, and 
 	const item = (await borrower1.get<{ id: string; assetTag: string }[]>("/items")).find(
 		(i) => i.assetTag === "CPE-0302"
 	)!
-	// Borrower 2 has no helper account in e2e/helpers.ts, so log in the same way as apiAs does.
-	const login = await request.post("/api/auth/login", {
-		data: { email: "borrower2@example.test", password: users.BORROWER.password },
-	})
-	expect(login.ok()).toBe(true)
-	const token2 = (await login.json()).token as string
-	const asBorrower2 = { Authorization: `Bearer ${token2}` }
+	const borrower2 = await apiAs(request, "BORROWER2")
 
 	const first = await borrower1.post("/requests", {
 		itemId: item.id,
@@ -33,14 +27,11 @@ test("TEST-148 (AC-127): approving one request rejects the overlapping one, and 
 		purpose: `${PURPOSE} first`,
 	})
 	expect(first.status()).toBe(201)
-	const second = await request.post("/api/requests", {
-		headers: asBorrower2,
-		data: {
-			itemId: item.id,
-			startDate: dayFromToday(OFFSET + 1),
-			dueDate: dayFromToday(OFFSET + 3),
-			purpose: `${PURPOSE} second`,
-		},
+	const second = await borrower2.post("/requests", {
+		itemId: item.id,
+		startDate: dayFromToday(OFFSET + 1),
+		dueDate: dayFromToday(OFFSET + 3),
+		purpose: `${PURPOSE} second`,
 	})
 	expect(second.status()).toBe(201)
 	const [firstId, secondId] = [(await first.json()).id as string, (await second.json()).id as string]
@@ -53,11 +44,9 @@ test("TEST-148 (AC-127): approving one request rejects the overlapping one, and 
 		await expect(page.getByText("Request approved. 1 overlapping request was rejected.")).toBeVisible()
 		await expect(page.getByRole("listitem").filter({ hasText: `Purpose: ${PURPOSE} second` })).toHaveCount(0)
 
-		// Borrower 2 reads the result through the API with their own token (their password is the demo password).
-		const mine = await request.get("/api/requests", { headers: asBorrower2 })
-		const rejected = ((await mine.json()) as (Request & { rejectionReason: string | null })[]).find(
-			(r) => r.id === secondId
-		)!
+		// Borrower 2 reads the result through the API with their own token.
+		const mine = await borrower2.get<(Request & { rejectionReason: string | null })[]>("/requests")
+		const rejected = mine.find((r) => r.id === secondId)!
 		expect(rejected.status).toBe("REJECTED")
 		expect(rejected.rejectionReason).toBe(REASON)
 	} finally {
