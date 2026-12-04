@@ -107,6 +107,30 @@ describe("the unfiltered list is paged (TEST-153, AC-131)", () => {
 		expect(res.headers["x-next-cursor"]).toBeUndefined()
 	})
 
+	it("rows that differ by microseconds are neither skipped nor repeated", async () => {
+		const [b1, item] = [await borrower1(), await itemId("CPE-0201")]
+		const at = ["000900", "000500", "000100"]
+		for (const [i, us] of at.entries())
+			await prisma.$executeRaw`INSERT INTO "BorrowRequest" (id, "itemId", "borrowerId", "startDate", "dueDate", purpose, status, "createdAt", "updatedAt")
+				VALUES (${uuid(i + 1)}::uuid, ${item}::uuid, ${b1}::uuid, '2026-11-20', '2026-11-22', 'fixture', 'PENDING', ${`2026-11-01 00:00:00.${us}+00`}::timestamptz, now())`
+		const token = await loginAs(app.url, "CUSTODIAN")
+		expect((await pages(token, "limit=1")).flat()).toEqual([uuid(1), uuid(2), uuid(3)])
+	})
+
+	it("a cursor of another Borrower's request is refused", async () => {
+		const { b1 } = await fixture()
+		const custodian = await loginAs(app.url, "CUSTODIAN")
+		const cursor = (await api().get("/api/requests?limit=1").set(as(custodian))).headers["x-next-cursor"]
+		const theirs = await prisma.borrowRequest.findFirstOrThrow({ where: { borrowerId: { not: b1 } } })
+		const token = await loginAs(app.url, "BORROWER")
+		const res = await api()
+			.get(`/api/requests?before=${Buffer.from(theirs.id).toString("base64url")}`)
+			.set(as(token))
+		expect(cursor).toBeTruthy()
+		expect(res.status).toBe(400)
+		expect(res.body.error.details[0].field).toBe("before")
+	})
+
 	it("a Borrower is paged over their own requests only", async () => {
 		const { b1 } = await fixture()
 		const token = await loginAs(app.url, "BORROWER")
