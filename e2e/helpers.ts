@@ -4,6 +4,7 @@ import { type APIRequestContext, expect, type Page } from "@playwright/test"
 export const users = {
 	CUSTODIAN: { email: "custodian@example.test", password: process.env.ADMIN_PASSWORD ?? "AdminInitial123!" },
 	BORROWER: { email: "borrower1@example.test", password: process.env.DEMO_USER_PASSWORD ?? "DemoInitial123!" },
+	BORROWER2: { email: "borrower2@example.test", password: process.env.DEMO_USER_PASSWORD ?? "DemoInitial123!" },
 }
 type Who = keyof typeof users
 

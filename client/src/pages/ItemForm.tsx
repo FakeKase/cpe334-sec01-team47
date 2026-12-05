@@ -159,7 +159,9 @@ function useItemForm(initial: Values, send: (body: ReturnType<typeof toBody>) =>
 
 function BackLink() {
 	return (
-		<Link to="/manage/items" className="text-sm text-muted underline underline-offset-4">
+		<Link
+			to="/manage/items"
+			className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4">
 			← Back to inventory
 		</Link>
 	)
