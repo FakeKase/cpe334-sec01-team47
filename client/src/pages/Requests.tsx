@@ -3,8 +3,9 @@ import { useSearchParams } from "react-router"
 
 import { api, type ApiError } from "../api/client"
 import { type BorrowRequest, dayMonth, formatPeriod, formatTimestamp, today } from "../api/requests"
-import { useApi } from "../api/useApi"
+import { useApi, usePagedApi } from "../api/useApi"
 import { Dialog } from "../components/Dialog"
+import { LoadMore } from "../components/LoadMore"
 import { card, OverdueBadge, RequestRow } from "../components/RequestRow"
 import { type ReturnCondition, ReturnDialog } from "../components/ReturnDialog"
 import { Alert, buttonClass, EmptyState, ErrorState, LoadingState } from "../components/states"
@@ -209,7 +210,7 @@ function RejectDialog({ onCancel, onConfirm }: { onCancel: () => void; onConfirm
 /** One tab's list and its dialogs. `Requests` keys it by tab, so each tab starts with fresh state however it was
  * reached (a click, a link or Back), and a call that finishes after the tab changed only touches the tab it began on. */
 function TabPanel({ tab, showToast }: { tab: Tab; showToast: (message: string) => void }) {
-	const { state, retry } = useApi<BorrowRequest[]>(tabs.find((t) => t.id === tab)!.path)
+	const { state, retry, more } = usePagedApi<BorrowRequest>(tabs.find((t) => t.id === tab)!.path)
 	// F-08: an item on an overdue loan cannot be handed over again until it comes back.
 	const overdue = useApi<BorrowRequest[]>(tab === "approved" ? "/requests?overdue=true" : null).state
 	const outItems = new Set(overdue.status === "ok" ? overdue.data.filter((r) => r.overdue).map((r) => r.item.id) : [])
@@ -321,6 +322,7 @@ function TabPanel({ tab, showToast }: { tab: Tab; showToast: (message: string) =
 							})}
 						</ul>
 					))}
+				{state.status === "ok" && <LoadMore more={more} />}
 			</div>
 
 			{rejecting && (

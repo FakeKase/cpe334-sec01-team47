@@ -32,13 +32,15 @@ type Options = {
 	skip401?: boolean
 	/** "blob" returns the body as a Blob, for a file download (F-14). Errors are still read as JSON. */
 	as?: "json" | "blob"
+	/** Called with a successful response before its body is read, for a header such as `X-Next-Cursor` (F-04 v0.3). */
+	onResponse?: (res: Response) => void
 }
 
 const base = import.meta.env.VITE_API_URL ?? ""
 
 export async function api<T = void>(
 	path: string,
-	{ method = "GET", body, skip401 = false, as = "json" }: Options = {}
+	{ method = "GET", body, skip401 = false, as = "json", onResponse }: Options = {}
 ): Promise<T> {
 	const token = tokenStore.get()
 	let res: Response
@@ -55,6 +57,7 @@ export async function api<T = void>(
 		throw new ApiError(0, "NETWORK_ERROR", "Something went wrong. Please try again.")
 	}
 
+	if (res.ok) onResponse?.(res)
 	if (res.ok) return (res.status === 204 ? undefined : as === "blob" ? await res.blob() : await res.json()) as T
 
 	const payload = await res.json().catch(() => null)
