@@ -1,6 +1,6 @@
 # Part C — System-Level Software Design Specification (SDS)
 
-**Document version:** 0.4 (2026-12-03): login throttling and the `/api/health` commit (SR-03). 0.3 (2026-11-29): checked against the `v0.3.0` candidate (routes, error codes, data); NFR-14 and the `/api/health` commit marked as S3 (CH-03). 0.2.1 (2026-11-12): entry point is `index.ts`; S2 columns are added in Sprint 2 (SR-01)
+**Document version:** 0.4 (2026-12-03): login throttling, the `/api/health` commit and the paged request list (SR-03). 0.3 (2026-11-29): checked against the `v0.3.0` candidate (routes, error codes, data); NFR-14 and the `/api/health` commit marked as S3 (CH-03). 0.2.1 (2026-11-12): entry point is `index.ts`; S2 columns are added in Sprint 2 (SR-01)
 Requirement IDs refer to [srs.md](srs.md). Feature IDs refer to [features.md](features.md).
 
 ---
@@ -310,7 +310,7 @@ Feature contracts define the exact request and response shapes. Sprint 1 endpoin
 | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | Session | 1 |
 | `GET /api/categories` | Category list (public) | 1 |
 | `GET /api/items` · `GET /api/items/:id` | Catalog | 1 |
-| `POST /api/requests` · `GET /api/requests` · `GET /api/requests/:id` | Requests (role-scoped) | 1 |
+| `POST /api/requests` · `GET /api/requests` · `GET /api/requests/:id` | Requests (role-scoped). The unfiltered list is paged with `limit`, `before` and `X-Next-Cursor` (S3, F-04 v0.3) | 1 |
 | `POST /api/requests/:id/approve` · `POST /api/requests/:id/reject` | Review | 1 |
 | `POST /api/requests/:id/cancel` · `/checkout` · `/return` · `GET /api/requests?overdue=true` | Lifecycle | 2 |
 | `POST /api/items` · `PATCH /api/items/:id` · `POST /api/items/:id/status` | Inventory | 2 |

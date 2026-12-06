@@ -1,6 +1,6 @@
 # Change and defect register
 
-**Document version:** 0.3 (2026-12-03: G-01 and G-02 implemented, in review)
+**Document version:** 0.4 (2026-12-06: G-01 and G-02 merged into `staging`)
 
 One register for every finding from deployment (Lab 5), UAT (Lab 6), change requests (Lab 7) and maintenance since
 the accepted Sprint 1 release. Requirement changes that alter the baseline are also recorded in
@@ -23,8 +23,8 @@ as `v0.1.1` (`95b88cf`, release PR #52), which was the version under UAT.
 | UAT-D01 | Lab 6 UAT of `v0.1.1` | Seeded items had no location or description, so the item detail page showed neither (FR-05). | F-02, FR-05 | Accepted defect. Contract revised: AC-128 (F-02), TEST-149, TEST-150 | Fixed; awaiting UAT re-test | PR #70: failing tests `53d8371`, fix `6f9d284`, data-only backfill migration for the deployed data. Released in `v0.3.0` (#73) | Server suite passes locally (286 passed, 1 todo). Independent UAT re-test after deployment: **pending** |
 | UAT-D02 | Lab 6 UAT of `v0.1.1` (UAT-74, Tester 1) | The tester's script counted 0 "View" links on the catalog and reported navigation as unclear. | F-02, usability | Withdrawn by the UAT team at 20:52:26 ICT on 2026-11-25: the script counted before the page loaded; the re-check found all 11 controls and UAT-74 passed | Closed, not a defect | None needed | UAT-74 re-check PASS (2026-11-25) |
 | CR-01 | Lab 7 change request (issue #67) | Approving a request should reject the overlapping `PENDING` requests in the same transaction. | F-05, FR-09, BR-03, BR-06, NFR-05 | Approved by the team 2026-11-28. Contract revision F-05 v0.3 (AC-121 to AC-127 and AC-129, AC-29 and AC-34 revised) | Contract in review (PR #66). Failing tests written (`c8528d0`). Not implemented | Planned: implementation PR after #66 is approved | Not yet run |
-| G-01 | Deliverable 2 audit (2026-11-29) | NFR-14 login throttling was allocated to SR-02 (Sprint 2, CH-01) but was not implemented. | SR-02, NFR-14 | Open Sprint 2 gap. Moved to SR-03 by CH-03 (AC-119) | Fix in review | SR-03 PR (`6019775`) | TEST-140 passed locally on `bbc5f99` |
-| G-02 | Deliverable 2 audit (2026-11-29) | NFR-10: the image is tagged with the full commit SHA and the deploy run names it, but `GET /api/health` does not report the commit, so a user cannot read the running version. Lab 6 UAT confirmed this: both testers recorded the build as "declared `v0.1.1` / `95b88cf`, not independently verified". | SR-02, NFR-10 | Partly met. The runtime commit is moved to SR-03 by CH-03 (AC-120) | Fix in review | SR-03 PR (`beb3cbe`) | TEST-141 passed locally on `bbc5f99`; not yet seen on a deployed service. Image tag = SHA is shown by each deploy run (e.g. `46140456364`) |
+| G-01 | Deliverable 2 audit (2026-11-29) | NFR-14 login throttling was allocated to SR-02 (Sprint 2, CH-01) but was not implemented. | SR-02, NFR-14 | Open Sprint 2 gap. Moved to SR-03 by CH-03 (AC-119) | Fixed on `staging`; not yet released | PR #81 (`e090c9a`) | TEST-140 passed locally on `db9bc2d` |
+| G-02 | Deliverable 2 audit (2026-11-29) | NFR-10: the image is tagged with the full commit SHA and the deploy run names it, but `GET /api/health` does not report the commit, so a user cannot read the running version. Lab 6 UAT confirmed this: both testers recorded the build as "declared `v0.1.1` / `95b88cf`, not independently verified". | SR-02, NFR-10 | Partly met. The runtime commit is moved to SR-03 by CH-03 (AC-120) | Fixed on `staging`; not yet released | PR #82 (`84c2b7a`) | TEST-141 passed locally on `db9bc2d`; not yet seen on a deployed service. Image tag = SHA is shown by each deploy run (e.g. `46140456364`) |
 
 ## 2. Baseline revisions
 
