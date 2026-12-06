@@ -52,7 +52,10 @@ afterEach(() => vi.restoreAllMocks())
 
 describe("Reports (F-14, TEST-133, AC-112)", () => {
 	it("downloads the CSV for the two dates, with the button disabled meanwhile, and shows the toast", async () => {
-		signIn(custodian, csv)
+		// The response is held until the busy button has been checked: with a timed delay it could arrive first.
+		let release = () => {}
+		const held = new Promise<void>((resolve) => (release = resolve))
+		signIn(custodian, () => held.then(csv))
 		renderApp("/reports")
 		expect(await screen.findByRole("heading", { name: "Reports" })).toBeInTheDocument()
 		expect(screen.getAllByRole("link", { name: "Reports" }).length).toBeGreaterThan(0)
@@ -62,6 +65,7 @@ describe("Reports (F-14, TEST-133, AC-112)", () => {
 		await userEvent.click(screen.getByRole("button", { name: "Download CSV" }))
 
 		expect(await screen.findByRole("button", { name: "Preparing…" })).toBeDisabled()
+		release()
 		expect(await screen.findByText("Report downloaded")).toBeInTheDocument()
 		expect(calls).toHaveLength(1)
 		expect(Object.fromEntries(calls[0])).toEqual({ from: "2026-11-01", to: "2026-11-30" })
