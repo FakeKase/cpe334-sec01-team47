@@ -1,14 +1,19 @@
-import type { ItemStatus, Prisma, PrismaClient, RequestStatus, ReturnCondition, Role } from "@prisma/client"
+import { Prisma } from "@prisma/client"
+import type { ItemStatus, PrismaClient, RequestStatus, ReturnCondition, Role } from "@prisma/client"
 
 import { type Clock, today } from "../clock"
 import { checkoutWindow } from "../domain/checkoutWindow"
 import { validateLoanPeriod } from "../domain/loanPeriod"
-import { effectiveEnd } from "../domain/overdue"
+import { effectiveEnd, overdueWhere } from "../domain/overdue"
 import { periodsOverlap } from "../domain/overlap"
+import { decodeCursor, encodeCursor } from "../domain/requestCursor"
 import { canTransition } from "../domain/transitions"
 import { AppError, notFound } from "../errors"
 import { isUuid } from "../uuid"
 import { requestResourceSelect, toRequestResource, ymd } from "./requestResource"
+
+/** F-04 v0.3: the page size of the unfiltered list when `limit` is not sent. */
+export const DEFAULT_PAGE_SIZE = 100
 
 /** BR-05 limit (SRS Q-04). */
 export const MAX_ACTIVE_REQUESTS = 3
@@ -30,9 +35,6 @@ const scope = (user: Caller): Prisma.BorrowRequestWhereInput =>
 
 const invalidTransition = (message = "Only pending requests can be approved or rejected.") =>
 	new AppError("INVALID_TRANSITION", 409, message)
-
-/** FR-14: a CHECKED_OUT request whose due date is before `today` (F-08). */
-const overdueWhere = (today: string) => ({ status: "CHECKED_OUT" as const, dueDate: { lt: new Date(today) } })
 
 type Decision = { status: "APPROVED" } | { status: "REJECTED"; rejectionReason: string }
 
@@ -129,6 +131,44 @@ export function requestService({ prisma, clock, timeZone }: { prisma: PrismaClie
 				select: requestResourceSelect,
 			})
 			return rows.map((r) => toRequestResource(r, t))
+		},
+
+		/** F-04 v0.3 (SR-03): the unfiltered list, `limit` requests at a time, newest first (ties by id). `next` is the cursor
+		 * of the following page, absent on the last one. `before` is compared inside the database, not through a JS Date,
+		 * so a createdAt with microseconds cannot slip between two pages. */
+		async page(user: Caller, limit = DEFAULT_PAGE_SIZE, before?: string) {
+			const t = now()
+			const orderBy = [{ createdAt: "desc" as const }, { id: "asc" as const }]
+			let ids: string[] | null = null
+			if (before !== undefined) {
+				const cursorId = decodeCursor(before)
+				const known =
+					cursorId &&
+					(await prisma.borrowRequest.findFirst({ where: { id: cursorId, ...scope(user) }, select: { id: true } }))
+				if (!cursorId || !known)
+					throw new AppError("VALIDATION_ERROR", 400, "The request is invalid.", [
+						{ field: "before", message: "Use the cursor from the previous page." },
+					])
+				const owner = user.role === "BORROWER" ? Prisma.sql`AND r."borrowerId" = ${user.id}::uuid` : Prisma.empty
+				ids = (
+					await prisma.$queryRaw<{ id: string }[]>`
+						SELECT r.id FROM "BorrowRequest" r, (SELECT "createdAt" AS at FROM "BorrowRequest" WHERE id = ${cursorId}::uuid) c
+						WHERE (r."createdAt" < c.at OR (r."createdAt" = c.at AND r.id > ${cursorId}::uuid)) ${owner}
+						ORDER BY r."createdAt" DESC, r.id ASC LIMIT ${limit + 1}`
+				).map((r) => r.id)
+			}
+			const found = await prisma.borrowRequest.findMany({
+				where: ids ? { id: { in: ids } } : scope(user),
+				orderBy,
+				select: requestResourceSelect,
+				...(ids ? {} : { take: limit + 1 }),
+			})
+			const more = found.length > limit
+			const rows = found.slice(0, limit)
+			return {
+				items: rows.map((r) => toRequestResource(r, t)),
+				next: more ? encodeCursor(rows[limit - 1]!.id) : undefined,
+			}
 		},
 
 		/** FR-08. The item row lock serialises approvals of one item, so two overlapping approvals cannot both pass

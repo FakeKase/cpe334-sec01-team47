@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router"
 import type { ItemDetail as Item } from "../api/catalog"
 import { useApi } from "../api/useApi"
 import { useAuth } from "../auth/AuthContext"
+import { LoanHistory } from "../components/LoanHistory"
 import { buttonClass, ErrorState, LoadingState } from "../components/states"
 import { StatusBadge } from "../components/StatusBadge"
 import { RequestForm } from "./RequestForm"
@@ -19,11 +20,11 @@ export function ItemDetail() {
 
 	return (
 		<div>
-			<Link to="/items" className="text-sm text-muted underline underline-offset-4">
+			<Link to="/items" className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4">
 				← Back to catalog
 			</Link>
 			<div className="mt-3 flex flex-wrap items-center gap-3">
-				<h1 className="text-2xl font-semibold">{item.name}</h1>
+				<h1 className="min-w-0 text-2xl font-semibold break-words">{item.name}</h1>
 				<StatusBadge item={item} />
 				{user?.role === "CUSTODIAN" && (
 					<Link to={`/manage/items/${item.id}`} className={`${buttonClass("secondary")} ml-auto`}>
@@ -32,7 +33,7 @@ export function ItemDetail() {
 				)}
 			</div>
 
-			<dl className="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
+			<dl className="mt-4 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1 break-words">
 				<dt className="text-muted">Asset tag</dt>
 				<dd>{item.assetTag}</dd>
 				<dt className="text-muted">Category</dt>
@@ -67,6 +68,8 @@ export function ItemDetail() {
 					</ul>
 				)}
 			</section>
+
+			{user?.role === "CUSTODIAN" && <LoanHistory itemId={item.id} />}
 
 			{user?.role === "BORROWER" && (
 				<section className="mt-6">

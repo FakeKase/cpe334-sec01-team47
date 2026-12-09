@@ -9,11 +9,11 @@ the product is fast, usable on a phone and usable without a mouse. See [plan.md 
 |---|---|---|---|---|---|
 | [F-10](F-10-category-management.md) | Category management | FR-17 | AC-77 to AC-83 | TEST-94 to TEST-101 | Implemented and tested (server, component and E2E tests passed on `669ac37`). Merged (#64), released in `v0.3.0`. |
 | [F-11](F-11-catalog-search.md) | Catalog search and date availability | FR-18, NFR-11 | AC-84 to AC-91 | TEST-102 to TEST-110 | Implemented and tested. Merged (#69, `d154698`), released in `v0.3.0`. Contract v0.3. |
-| [F-12](F-12-item-history.md) | Item loan history | FR-19 | AC-92 to AC-97 | TEST-111 to TEST-116 | Contract written. Not implemented. |
-| [F-13](F-13-custodian-dashboard.md) | Custodian dashboard | FR-20 | AC-98 to AC-105 | TEST-117 to TEST-125 | Contract written. Not implemented. |
-| [F-14](F-14-loan-report.md) | Loan report export | FR-21 | AC-106 to AC-113 | TEST-126 to TEST-134 | Contract written. Not implemented. |
-| [SR-03](SR-03-product-hardening.md) | Product hardening | NFR-11, NFR-12, NFR-13 (NFR-05, NFR-14, NFR-10 optional or proposed) | AC-114 to AC-120 | TEST-135 to TEST-141 | Contract written. Not implemented. |
-| [sts.md](sts.md) | Software Test Specification | | all | TEST-94 to TEST-141 | |
+| [F-12](F-12-item-history.md) | Item loan history | FR-19 | AC-92 to AC-97 | TEST-111 to TEST-116 | Implemented and tested (server, component and E2E tests passed locally on `6ce6e30`). Contract v0.2. Merged into `staging` (#76). |
+| [F-13](F-13-custodian-dashboard.md) | Custodian dashboard | FR-20 | AC-98 to AC-105, AC-130 | TEST-117 to TEST-125, TEST-152 | Implemented and tested (server, component and E2E tests passed locally on `f6ef287`; TEST-152 in PR #78). Contract v0.3. Merged (#77); tab-state fix merged (#78). |
+| [F-14](F-14-loan-report.md) | Loan report export | FR-21 | AC-106 to AC-113 | TEST-126 to TEST-134 | Implemented and tested (server, component and E2E tests passed locally on `2c64779`). Contract v0.2. Merged into `staging` (#79). DoD 5 (the NFR-11 run) is done with SR-03. |
+| [SR-03](SR-03-product-hardening.md) | Product hardening | NFR-11, NFR-12, NFR-13, NFR-14, NFR-10 (NFR-05 guard optional) | AC-114 to AC-120, AC-131 to AC-133 | TEST-135 to TEST-141, TEST-153 to TEST-155 | Implemented and merged into `staging` (#80, #81, #82, #87), except the optional AC-118 (not done). [Results](SR-03-evidence.md) on `db9bc2d`; to be repeated on the release commit. Contract v0.4. |
+| [sts.md](sts.md) | Software Test Specification | | all | TEST-94 to TEST-155 | |
 
 Status words mean: *contract written* is a reviewed document, *implemented* is code that runs, *tested* is tests that
 ran and passed on a named commit. A feature is *accepted* only after its Definition of Done holds. Nothing in this
@@ -46,12 +46,12 @@ Tanmanee (67070501082, GitHub `FakeKase`) and Jakkaphat Chalermphanaphan (670705
 | UAT-D01 (AC-128) | Fixed, tested on `6f9d284`, released in `v0.3.0` (#70, #73) | Independent UAT re-test on the deployed `v0.3.0` | `v0.3.0` deployed | UAT team, arranged by Noppawit; 1 Dec |
 | F-10 (AC-77 to AC-83) | Implemented, server and component tests passed; released in `v0.3.0` | TEST-101 passed on `669ac37` (2026-11-29); repeat on the `v0.3.0` merge commit | `v0.3.0` | Noppawit; 30 Nov |
 | CR-01 (AC-121 to AC-127, AC-129) | Contract in review (#66); failing tests at `c8528d0` | Approve #66, implement, PR, verify the changed and a preserved behavior | #66 approved; rebase on #70 (both edit the Sprint 1 STS history) | Noppawit; 30 Nov |
-| F-12 (AC-92 to AC-97) | Contract written | Failing tests, implementation, PR | F-07 data (done) | Jakkaphat; 1 Dec |
-| G-01 NFR-14 (AC-119) | Not implemented (CH-03) | Additive migration `LoginFailure`, failing tests, implementation | CH-03 approved (#72) | Noppawit; 2 Dec |
-| G-02 NFR-10 (AC-120) | Partly met (image tag = SHA) | `commit` in `/api/health`, smoke-test check | CH-03 approved; `deploy.yml` passes `GIT_COMMIT` | Jakkaphat; 2 Dec |
-| F-13 (AC-98 to AC-105) | Contract written | Failing tests, implementation, PR | F-08 (done) | Jakkaphat; 3 Dec |
-| F-14 (AC-106 to AC-113) | Contract written | Failing tests, implementation, PR | F-07 (done) | Noppawit; 3 Dec |
-| SR-03 (AC-114 to AC-118) | Contract written | Perf script, responsive and axe runs, keyboard journeys, fixes | F-11 to F-14 done | Both; 6 Dec |
+| F-12 (AC-92 to AC-97) | Merged (#76) | Repeat on the release commit | Final release | Jakkaphat; with the release |
+| G-01 NFR-14 (AC-119) | Merged (#81); TEST-140 passed on `db9bc2d` | Repeat on the release commit | Final release | Noppawit; with the release |
+| G-02 NFR-10 (AC-120) | Merged (#82); TEST-141 passed on `db9bc2d` | Image build and smoke check at the release | Final release | Noppawit; with the release |
+| F-13 (AC-98 to AC-105, AC-130) | Merged (#77, #78) | Repeat on the release commit | Final release | Jakkaphat; with the release |
+| F-14 (AC-106 to AC-113) | Merged (#79); TEST-133 timing flake fixed in #90 | Repeat on the release commit | Final release | Jakkaphat; with the release |
+| SR-03 (AC-114 to AC-117, AC-131 to AC-133) | Merged (#80, #87), passed on `db9bc2d`; AC-118 not done | Repeat the checks on the release commit; rerun `bun run perf` on the Xeon that failed in review | Final release | Both; with the release |
 | E2E evidence | Specs exist; not run in CI | Recorded Playwright run on each release commit | Each release | Both; with each release |
 | Final release | — | Release PR, tag `v1.0.0`, deploy, smoke test, final UAT re-tests, demo video | Everything above | Both; 12–13 Dec |
 
@@ -61,3 +61,4 @@ Tanmanee (67070501082, GitHub `FakeKase`) and Jakkaphat Chalermphanaphan (670705
 |---|---|---|---|
 | 0.1 | 2026-11-28 | Contracts for F-11 to F-14 and SR-03 added next to F-10 | Deliverable 2 |
 | 0.2 | 2026-11-29 | F-10 status updated; remaining-work plan to 13 Dec added | Deliverable 2 |
+| 0.3 | 2026-12-06 | F-12, F-13, F-14 and SR-03 recorded as merged, with the SR-03 results | SR-03 |

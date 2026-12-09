@@ -17,10 +17,13 @@ smoke = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(smoke)
 
 
+SHA = 'a' * 40
+
+
 class SmokeTests(unittest.TestCase):
     def response(self, base, path, data=None, token=None):
         return {
-            '/api/health': b'{"status":"ok"}',
+            '/api/health': b'{"status":"ok","commit":"' + SHA.encode() + b'"}',
             '/api/ready': b'{"db":"connected"}',
             '/': b'<html></html>',
             '/api/categories': b'[{"id":1}]',
@@ -53,6 +56,26 @@ class SmokeTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Login smoke'):
                 smoke.check('https://demo.test')
             self.assertEqual(req.call_args.args[1], '/api/auth/logout')
+
+    def check_with(self, health, env):
+        def respond(base, path, data=None, token=None):
+            return health if path == '/api/health' else self.response(base, path, data, token)
+        with patch.dict('os.environ', env, clear=True), patch.object(smoke, 'request', side_effect=respond),                 patch.object(smoke.time, 'sleep'):
+            smoke.check('https://demo.test')
+
+    def test_running_commit_must_equal_the_deployed_tag(self):
+        running = self.response('', '/api/health')
+        self.check_with(running, {'EXPECTED_COMMIT': SHA})
+        with self.assertRaisesRegex(RuntimeError, 'commit'):
+            self.check_with(running, {'EXPECTED_COMMIT': 'b' * 40})
+
+    def test_missing_commit_fails_a_deploy_but_not_a_rollback_to_an_older_image(self):
+        old = b'{"status":"ok"}'
+        with self.assertRaisesRegex(RuntimeError, 'commit'):
+            self.check_with(old, {'EXPECTED_COMMIT': SHA})
+        self.check_with(old, {'EXPECTED_COMMIT': SHA, 'ROLLBACK': 'true'})
+        with self.assertRaisesRegex(RuntimeError, 'commit'):
+            self.check_with(b'{"status":"ok","commit":"unknown"}', {'EXPECTED_COMMIT': SHA, 'ROLLBACK': 'true'})
 
 
 if __name__ == '__main__':

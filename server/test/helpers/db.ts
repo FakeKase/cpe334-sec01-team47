@@ -1,4 +1,4 @@
-import { PrismaClient, type RequestStatus } from "@prisma/client"
+import { type Prisma, PrismaClient, type RequestStatus } from "@prisma/client"
 
 import { seed } from "../../prisma/seedData"
 
@@ -18,7 +18,7 @@ export const fixtureOptions = {
 
 /** Empty every table and reload the deterministic fixture (call in beforeEach). */
 export async function resetDb() {
-	await prisma.$executeRaw`TRUNCATE "BorrowRequest", "Session", "Item", "Category", "User" RESTART IDENTITY CASCADE`
+	await prisma.$executeRaw`TRUNCATE "BorrowRequest", "Session", "Item", "Category", "User", "LoginFailure" RESTART IDENTITY CASCADE`
 	await seed(prisma, fixtureOptions)
 }
 
@@ -34,7 +34,9 @@ export async function insertRequest(
 	startDate: string,
 	dueDate: string,
 	status: RequestStatus,
-	extra: { id?: string; createdAt?: Date; rejectionReason?: string; cancelledAt?: Date } = {}
+	extra: Partial<
+		Omit<Prisma.BorrowRequestUncheckedCreateInput, "itemId" | "borrowerId" | "startDate" | "dueDate" | "status">
+	> = {}
 ) {
 	return prisma.borrowRequest.create({
 		data: {

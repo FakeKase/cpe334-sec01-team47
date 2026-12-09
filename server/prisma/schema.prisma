@@ -57,6 +57,15 @@ model Session {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+/// NFR-14: one row per failed login. The email need not belong to a user.
+model LoginFailure {
+  id       String   @id @default(uuid()) @db.Uuid
+  email    String // stored lower-cased
+  failedAt DateTime @db.Timestamptz
+
+  @@index([email, failedAt])
+}
+
 model Category {
   id    String @id @default(uuid()) @db.Uuid
   name  String @unique

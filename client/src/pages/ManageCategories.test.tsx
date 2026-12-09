@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { delay, http, HttpResponse } from "msw"
+import { http, HttpResponse } from "msw"
 
 import { borrower, custodian, renderApp } from "../test/render"
 import { server } from "../test/server"
@@ -51,10 +51,13 @@ describe("Manage categories (F-10, TEST-100, AC-82)", () => {
 	it("adding sends the name, shows the row in order, clears the field and shows the toast", async () => {
 		signIn(custodian)
 		let body: unknown
+		// The response is held until the busy button has been checked: with a timed delay it could arrive first.
+		let release = () => {}
+		const held = new Promise<void>((resolve) => (release = resolve))
 		server.use(
 			http.post("/api/categories", async ({ request }) => {
 				body = await request.json()
-				await delay(30)
+				await held
 				return HttpResponse.json({ id: "c3", name: "Cables" }, { status: 201 })
 			})
 		)
@@ -65,6 +68,7 @@ describe("Manage categories (F-10, TEST-100, AC-82)", () => {
 		await userEvent.click(screen.getByRole("button", { name: "Add category" }))
 
 		expect(await screen.findByRole("button", { name: "Adding…" })).toBeDisabled()
+		release()
 		expect(await screen.findByText("Category added")).toBeInTheDocument()
 		expect(body).toEqual({ name: "  Cables " }) // the server trims
 		expect(names()).toEqual(["Audio-visual", "Cables", "Microcontrollers"])

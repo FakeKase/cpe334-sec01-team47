@@ -30,8 +30,26 @@ const returnBody = z.object({
 })
 
 // Unknown keys such as borrowerId are stripped (F-04 contract §2).
-// `overdue=true` keeps overdue loans only (F-08 §2).
-const listQuery = z.object({ status: z.enum(RequestStatus).optional(), overdue: z.enum(["true", "false"]).optional() })
+// `overdue=true` keeps overdue loans only (F-08 §2). `limit` and `before` page the unfiltered list (F-04 v0.3); the
+// filtered lists are working sets and are not paged.
+const LIMIT_MESSAGE = "Limit must be a whole number from 1 to 500."
+const listQuery = z
+	.object({
+		status: z.enum(RequestStatus).optional(),
+		overdue: z.enum(["true", "false"]).optional(),
+		limit: z
+			.string()
+			.regex(/^[1-9]\d{0,2}$/, LIMIT_MESSAGE)
+			.refine((v) => Number(v) <= 500, LIMIT_MESSAGE)
+			.optional(),
+		before: z.string().min(1, "Use the cursor from the previous page.").optional(),
+	})
+	.superRefine((q, ctx) => {
+		if (q.status === undefined && q.overdue !== "true") return
+		for (const field of ["limit", "before"] as const)
+			if (q[field] !== undefined)
+				ctx.addIssue({ code: "custom", path: [field], message: `${field} cannot be used with status or overdue.` })
+	})
 
 export const requestRoutes = (auth: AuthService, requests: RequestService) =>
 	new Elysia()
@@ -44,9 +62,17 @@ export const requestRoutes = (auth: AuthService, requests: RequestService) =>
 			},
 			{ body: newRequestBody, transform: requireRole("BORROWER") }
 		)
-		.get("/requests", ({ query, user }) => requests.list(user, query.status, query.overdue === "true"), {
-			query: listQuery,
-		})
+		.get(
+			"/requests",
+			async ({ query, user, set }) => {
+				if (query.status !== undefined || query.overdue === "true")
+					return requests.list(user, query.status, query.overdue === "true")
+				const { items, next } = await requests.page(user, query.limit ? Number(query.limit) : undefined, query.before)
+				if (next) set.headers["x-next-cursor"] = next
+				return items
+			},
+			{ query: listQuery }
+		)
 		.get("/requests/:id", ({ params, user }) => requests.get(user, params.id))
 		.post("/requests/:id/approve", ({ params, user }) => requests.approve(user.id, params.id), {
 			transform: requireRole("CUSTODIAN"),

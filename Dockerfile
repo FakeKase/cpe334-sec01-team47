@@ -117,6 +117,10 @@ ENV TZ=Asia/Bangkok
 ENV PORT=3000
 EXPOSE 3000
 
+# NFR-10: GET /api/health reports the commit the image was built from. Last, so it does not invalidate cached layers.
+ARG GIT_COMMIT=""
+ENV GIT_COMMIT=$GIT_COMMIT
+
 # Do not run as root inside the container.
 USER bun
 
