@@ -126,6 +126,9 @@ Runs used:
   endings (with CRLF, TEST-150 fails). Client 14 files, 138 tests: TEST-133 failed in two of three runs, the third
   passed all 138. E2E (freshly seeded `inventory_e2e`): 65 passed, 0 failed, 0 skipped. Details:
   [SR-03 results](sprints/sprint-3/SR-03-evidence.md).
+- **R6** `staging` after #90 (`dc552c2`), client only, runs on 2026-12-09: 14 files, 138 passed, 0 failed in each of 5
+  full runs (30 more on the #90 branch). This fixes the TEST-100 and TEST-133 timing failures seen in R5. Server, E2E
+  and perf are not repeated here; they are repeated on the release commit.
 
 The one *todo* is `server/test/api/auth.test.ts:153` (a placeholder for F-02 to F-05 endpoints, already covered by
 their own API tests). It is not counted as coverage.
@@ -142,7 +145,7 @@ their own API tests). It is not counted as coverage.
 | F-11 Search | AC-84 to AC-91 | TEST-102 to TEST-110 | `server/test/api/search.test.ts`, `client/src/pages/Catalog.test.tsx`, `e2e/search.spec.ts` | Yes (PR #69, `d154698`) | Passed (R4) | TEST-110 passed (R4) | `v0.3.0` (release PR #73) |
 | F-12 History | AC-92 to AC-97 | TEST-111 to TEST-116 | `server/test/api/history.test.ts`, `client/src/pages/ItemDetail.test.tsx`, `e2e/history.spec.ts` | Yes (#76) | Passed (R5) | TEST-116 passed (R5) | — |
 | F-13 Dashboard | AC-98 to AC-105, AC-130 | TEST-117 to TEST-125, TEST-152 | `server/test/api/dashboard.test.ts`, `client/src/pages/Dashboard.test.tsx`, `client/src/pages/Requests.test.tsx`, `e2e/dashboard.spec.ts` | Yes (#77, #78) | Passed (R5) | TEST-125 passed (R5) | — |
-| F-14 Report | AC-106 to AC-113 | TEST-126 to TEST-134 | `server/test/unit/csv.test.ts`, `server/test/api/report.test.ts`, `client/src/pages/Reports.test.tsx`, `e2e/report.spec.ts` | Yes (#79) | Passed (R5), except TEST-133, which is timing-dependent (failed in two of three runs) | TEST-134 passed (R5) | — |
+| F-14 Report | AC-106 to AC-113 | TEST-126 to TEST-134 | `server/test/unit/csv.test.ts`, `server/test/api/report.test.ts`, `client/src/pages/Reports.test.tsx`, `e2e/report.spec.ts` | Yes (#79) | Passed (R5); TEST-133 failed in two of three R5 runs (timing), fixed in #90 and passed in R6 | TEST-134 passed (R5) | — |
 | SR-03 | AC-114 to AC-120 (AC-118 not done), AC-131 to AC-133 | TEST-135 to TEST-141, TEST-153 to TEST-155 | `server/test/unit/perf.test.ts`, `server/test/api/throttle.test.ts`, `health.test.ts`, `requestsPaging.test.ts`, `client/src/pages/LoadMore.test.tsx`, `e2e/hardening.spec.ts`, `deploy/tests/` | Yes (#80, #81, #82, #87) | Passed (R5, [results](sprints/sprint-3/SR-03-evidence.md)) | TEST-136 to TEST-138 passed (R5) | — |
 | UAT-D01 (F-02) | AC-128 | TEST-149, TEST-150 | `server/test/api/catalog.test.ts`, `seed.test.ts` (PR #70) | Yes (PR #70) | Passed locally on `6f9d284` | — | `v0.3.0` (release PR #73); UAT re-test pending |
 | CR-01 (F-05) | AC-121 to AC-127, AC-129 | TEST-142 to TEST-148, TEST-151 | failing tests at `c8528d0` | No (contract in review, PR #66) | Red only | — | — |

@@ -13,7 +13,7 @@ commit, so the checks must be **repeated on the release commit** and the results
 | Performance (TEST-135) | `bun run perf` in `server/` | Pass: both required endpoints under 500 ms (p95), exit 0 |
 | 360 px, axe, keyboard (TEST-136 to TEST-138) and the earlier E2E specs | `bun run test:e2e` | 65 passed, 0 failed, 0 skipped. The hardening specs alone, run again: 54 passed |
 | Server tests, including TEST-140, TEST-141, TEST-153 and TEST-154 | `bun run test` in `server/` | 30 files, 395 passed, 0 failed, 1 todo, with LF line endings. See note 1 |
-| Client tests, including TEST-155 | `bun run test` in `client/` | 14 files, 138 tests. Three runs: 137 passed and 1 failed twice, then 138 passed. See note 2 |
+| Client tests, including TEST-155 | `bun run test` in `client/` | 14 files, 138 tests. On `db9bc2d`, three runs: 137 passed and 1 failed twice, then 138 passed (TEST-133, see note 2). After #90 (`dc552c2`), five runs: 138 passed, 0 failed every time |
 | Deploy scripts | `deploy/tests/` | `test_smoke.py` 5 passed; `test_deploy_stub.sh` 13 PASS lines, 0 FAIL; `test_release_stub.sh` 5 PASS lines, 0 FAIL |
 | Types, lint and build | `bun run typecheck`, `bunx oxlint`, `bun run build` | Pass |
 
@@ -23,8 +23,11 @@ PostgreSQL 16), Playwright Chromium, E2E against a freshly seeded `inventory_e2e
 1. On a checkout with CRLF line endings, TEST-150 fails (394 passed, 1 failed), because migration
    `20261129000100_backfill_item_details` is then read with CRLF. With that file in LF, as stored in git, all tests
    pass. This predates SR-03.
-2. The failure both times was TEST-133 (`client/src/pages/Reports.test.tsx`), which is timing-dependent. This predates
-   SR-03. It is **not fixed**.
+2. The failure both times was TEST-133 (`client/src/pages/Reports.test.tsx`), which was timing-dependent and predates
+   SR-03. TEST-100 (`ManageCategories.test.tsx`) had the same cause. Both are **fixed in #90** (`dc552c2`): the mock
+   server now holds its reply until the test has checked that the button is disabled. Evidence for the fix: 30 full
+   client runs on the #90 branch (138 passed each time), and 5 more full runs on `staging` after the merge on
+   2026-12-09 (138 passed each time). Only the two test files changed; no product code.
 
 ## Performance (AC-114)
 

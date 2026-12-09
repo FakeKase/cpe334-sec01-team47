@@ -50,7 +50,7 @@ Tanmanee (67070501082, GitHub `FakeKase`) and Jakkaphat Chalermphanaphan (670705
 | G-01 NFR-14 (AC-119) | Merged (#81); TEST-140 passed on `db9bc2d` | Repeat on the release commit | Final release | Noppawit; with the release |
 | G-02 NFR-10 (AC-120) | Merged (#82); TEST-141 passed on `db9bc2d` | Image build and smoke check at the release | Final release | Noppawit; with the release |
 | F-13 (AC-98 to AC-105, AC-130) | Merged (#77, #78) | Repeat on the release commit | Final release | Jakkaphat; with the release |
-| F-14 (AC-106 to AC-113) | Merged (#79); TEST-133 is still timing-dependent | Fix or disclose TEST-133; repeat on the release commit | Final release | Jakkaphat; with the release |
+| F-14 (AC-106 to AC-113) | Merged (#79); TEST-133 timing flake fixed in #90 | Repeat on the release commit | Final release | Jakkaphat; with the release |
 | SR-03 (AC-114 to AC-117, AC-131 to AC-133) | Merged (#80, #87), passed on `db9bc2d`; AC-118 not done | Repeat the checks on the release commit; rerun `bun run perf` on the Xeon that failed in review | Final release | Both; with the release |
 | E2E evidence | Specs exist; not run in CI | Recorded Playwright run on each release commit | Each release | Both; with each release |
 | Final release | — | Release PR, tag `v1.0.0`, deploy, smoke test, final UAT re-tests, demo video | Everything above | Both; 12–13 Dec |
