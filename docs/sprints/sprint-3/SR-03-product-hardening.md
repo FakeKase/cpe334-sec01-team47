@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Linked requirements** | NFR-11 (performance), NFR-12 (responsive UI), NFR-13 (accessibility basics), NFR-05 (no double booking, optional database guard) |
-| **Carry-over from SR-02** | NFR-14 (login throttling), NFR-10 (release SHA in `/api/health`), see §2.4. Moved here by CH-03 (2026-11-29, [traceability.md §B3](../../traceability.md#b3-approved-changes)), pending the review of that change. |
+| **Carry-over from SR-02** | NFR-14 (login throttling), NFR-10 (release SHA in `/api/health`), see §2.4. Moved here by CH-03 (2026-11-29, [traceability.md §B3](../../traceability.md#b3-approved-changes)), approved in #72. |
 | **Depends on** | All feature work: F-01 to F-14 |
 | **Sprint** | 3 |
-| **Contract version** | 0.2 (draft, 2026-11-29). See [version history](#version-history). |
+| **Contract version** | 0.4 (2026-12-06). See [version history](#version-history). Results: [SR-03-evidence.md](SR-03-evidence.md). |
 
 SR-03 is a supporting requirement, not a user feature. It adds no screen. It proves, with scripts that anyone can run,
 that the finished product is fast enough, usable on a phone and usable without a mouse. Each item below has a
@@ -93,7 +93,9 @@ the broadest role. `GET /api/health` stays public (§2.4).
 
 ## 4. API
 
-No new endpoint. §2.4 changes one response (`/api/health` gains `commit`) and one error (login can return 429).
+No new endpoint. §2.4 changes one response (`/api/health` gains `commit`) and one error (login can return 429). The
+fix that AC-114 forced pages the unfiltered `GET /api/requests`; its contract is
+[F-04 v0.3](../sprint-1/F-04-my-requests.md) (AC-131 to AC-133, TEST-153 to TEST-155).
 
 ## 5. Data
 
@@ -139,3 +141,5 @@ Tests: see [sts.md](sts.md) (TEST-135 to TEST-141).
 |---|---|---|---|
 | 0.1 | 2026-11-28 | Initial contract | Sprint 3 planning |
 | 0.2 | 2026-11-29 | The §2.4 carry-over is recorded as CH-03. AC-119 and AC-120 are unchanged. | Deliverable 2: the scope revision §2.4 asked for |
+| 0.3 | 2026-12-03 | CH-03 is approved, so AC-119 and AC-120 are required. AC-118 is not done (row lock keeps NFR-05, TEST-34). AC-120: a rollback to an image built before `commit` existed skips that one smoke check. | Implementation |
+| 0.4 | 2026-12-06 | §4 points to the paged request list (F-04 v0.3). Results re-run on the merged code. | #87, from the review of #80 |
